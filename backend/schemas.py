@@ -1,0 +1,44 @@
+from typing import Literal
+from pydantic import BaseModel, Field, ConfigDict
+
+class TicketCreate(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+    title: str = Field(min_length=3, max_length=255)
+    description: str = Field(min_length=10)
+    location: str = Field(min_length=1, max_length=255)
+
+    affected_scope: Literal[
+        "individual", "multiple", "department", "organization"
+    ]
+
+    work_continuity: Literal[
+        "full", "partial", "none"
+    ]
+
+    alternative_available: Literal[
+        "yes", "no", "not_applicable"
+    ]
+
+    safety_risk: bool = Field(strict=True)
+
+
+class TicketResponse(BaseModel):
+    id: int
+    title: str
+    description: str
+    location: str
+    affected_scope: str
+    work_continuity: str
+    alternative_available: str
+    safety_risk: bool
+    status: str
+    classification_status: str
+    category_id: int | None
+    assigned_group_id: int | None
+    priority: str | None
+    impact: str | None
+    urgency: str | None
+    category_name: str | None = None
+    assigned_group_name: str | None = None
+
+    model_config = {"from_attributes": True}

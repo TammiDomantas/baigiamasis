@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Helpdesk</title>
+</head>
+<body>
+
+    <h1>Create a ticket</h1>
+
+    <form id="ticketForm">
+
+        <p><label for="title">Title:</label></p>
+        <input id="title" type="text"
+               required minlength="3" maxlength="255">
+
+        <p><label for="description">Description:</label></p>
+        <textarea id="description" rows="5" cols="50"
+                  required minlength="10"></textarea>
+
+        <p><label for="location">Problem location:</label></p>
+        <input id="location" type="text"
+               required maxlength="255"
+               placeholder="Building, department, room">
+
+        <p><label for="affected_scope">
+            How many employees are affected?
+        </label></p>
+
+        <select id="affected_scope" required>
+            <option value="">Select an option</option>
+            <option value="individual">One employee</option>
+            <option value="multiple">Multiple employees</option>
+            <option value="department">Entire department</option>
+            <option value="organization">
+                Large part of the organization
+            </option>
+        </select>
+
+        <p><label for="work_continuity">
+            Can employees continue working?
+        </label></p>
+
+        <select id="work_continuity" required>
+            <option value="">Select an option</option>
+            <option value="full">Yes</option>
+            <option value="partial">Partially</option>
+            <option value="none">No</option>
+        </select>
+
+        <p><label for="alternative_available">
+            Is alternative equipment available?
+        </label></p>
+
+        <select id="alternative_available" required>
+            <option value="">Select an option</option>
+            <option value="yes">Yes</option>
+            <option value="no">No</option>
+            <option value="not_applicable">Not applicable</option>
+        </select>
+
+        <p><label for="safety_risk">
+            Does the problem pose a direct risk to human safety?
+        </label></p>
+
+        <select id="safety_risk" required>
+            <option value="">Select an option</option>
+            <option value="true">Yes</option>
+            <option value="false">No</option>
+        </select>
+
+        <p>
+            <button type="submit" id="submitButton">
+                Submit ticket
+            </button>
+        </p>
+
+    </form>
+
+    <h2>Result</h2>
+    <pre id="result"></pre>
+
+    <script>
+        document.getElementById("ticketForm").onsubmit = async (event) => {
+            event.preventDefault();
+
+            const result = document.getElementById("result");
+            const submitButton = document.getElementById("submitButton");
+
+            submitButton.disabled = true;
+            result.textContent = "Submitting ticket...";
+
+            try {
+                const response = await fetch("/tickets", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        title: document.getElementById("title").value,
+                        description: document.getElementById("description").value,
+                        location: document.getElementById("location").value,
+                        affected_scope: document.getElementById("affected_scope").value,
+                        work_continuity: document.getElementById("work_continuity").value,
+                        alternative_available: document.getElementById("alternative_available").value,
+                        safety_risk: document.getElementById("safety_risk").value === "true"
+                    })
+                });
+
+                const ticket = await response.json();
+
+                if (!response.ok) {
+                    result.textContent = JSON.stringify(ticket, null, 2);
+                    return;
+                }
+
+                result.textContent = [
+                    `Ticket ID: ${ticket.id}`,
+                    `Location: ${ticket.location}`,
+                    `Category: ${ticket.category_name ?? "Unassigned"}`,
+                    `Specialist group: ${ticket.assigned_group_name ?? "Unassigned"}`,
+                    `Affected employees: ${ticket.affected_scope}`,
+                    `Work continuity: ${ticket.work_continuity}`,
+                    `Alternative equipment: ${ticket.alternative_available}`,
+                    `Safety risk: ${ticket.safety_risk ? "Yes" : "No"}`,
+                    `Impact: ${ticket.impact ?? "Undetermined"}`,
+                    `Urgency: ${ticket.urgency ?? "Undetermined"}`,
+                    `Priority: ${ticket.priority ?? "Undetermined"}`,
+                    `Status: ${ticket.status}`,
+                    `Classification: ${ticket.classification_status}`
+                ].join("\n");
+
+            } catch (error) {
+                result.textContent = "Failed to submit ticket: " + error.message;
+            } finally {
+                submitButton.disabled = false;
+            }
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,627 @@
+﻿template_id,category,subject,body
+Email/0/0,Email,Not receiving emails,"Dear IT Support,
+
+I haven't received any external emails since this morning. Just me, my colleagues are fine. It's making everything take twice as long.
+
+Thank you in advance.
+Tom"
+Email/0/1,Email,Fwd: Emails not arriving,"Respected IT team,
+
+Emails from one of our clients aren't arriving, they say they sent them. Nothing in the junk folder either. Whenever you get a chance.
+
+Thanks and regards,
+Grace"
+Email/0/2,Email,Missing emails,"Hi
+
+My inbox stopped updating, the llast email I got was hours ago. Internal emails arrive fine. Only me so far.
+
+Sent from my iPhone"
+Email/1/0,Email,Can't send email,"Respected IT team,
+
+Every email I send to external addresses bounces back with '550 5.7.1'. I have a workaround for now.
+
+Thanks and regards,
+Aisha"
+Email/1/1,Email,Email sending issue,"hey team
+
+My emails are stuck in the Outbox. Sending from webmail works.
+
+The internet works fine. Ticket number from last time was INC08482.
+
+Thanks a lot"
+Email/1/2,Email,Can't send email,"Respected IT team,
+
+I get 'Mailbox full' when I try to send anything. My manager asked me to raise a ticket. In the next few days if possible. I can still work but it's frustrating.
+
+Please revert at the earliest."
+Email/2/0,Email,Outlook not working,"Dear Sir/Madam,
+
+Outlook is stuck on 'Loading profile'. I restarted Outlook and my laptop.
+
+Webmail works fine. No rush.
+
+Kindly do the needful."
+Email/2/1,Email,ASAP: Outlook problem,"Hiya,
+
+I can borwse the internet fine but Outlook says 'Trying to connect...'. Webmail works fine. I restarted Outlook and my machine.
+
+I'm in the Pune office this week. No rush. It's more of a request than a problem.
+
+cheers, Sophie"
+Email/2/2,Email,Issue with Outlook,"Dear IT Support,
+
+Outlook search doesn't find any emails older than a week. I can manage without it for now.
+
+Many thanks,
+Arjun"
+Email/3/0,Email,The sales-team distribution list issue,"Please add me to the sales-team distribution list. My manager Omar approved this. Others in HR already have it.
+
+Please actually fix it this time. Not urgent. It's only affecting me as far as I know.
+
+Omar"
+Email/3/1,Email,access to the sales-team distribution list,the sales-team distribution list disappeared from my outlook foder list. we have a deaadline at 4:30 today.
+Email/3/2,Email,access to the support@ shared mailbox,I need send-as permission for the support@ shared mailbox. I can't do my job until this is fixed.
+Email/4/0,Email,Calendar problem,"Respected IT team,
+
+My calendar on my phone doesn't show the meetings I accept on my computer. Nobody else has mentioned it. It's slowing me down quite a bit. Could someone look at it before Wednesday?
+
+Kindly help on priority."
+Email/4/1,Email,FW: Calendar problem,"Respected IT team,
+
+Meeting invites I send show an hour off for people in other ttime zones. It worked until last week. I checked the time zone settings.
+
+I tried logging out and back in. I'm losing time every day because of this. Only me so far. Whenever is convenient.
+
+Kindly help on priority."
+Email/4/2,Email,outlook calendar not working right,"Hi
+
+i can't see kwame's calendar anymore even though they shared it with me. i checked the time zone settings. my manager asked me to raise a ticket. we can't work at all. every minute counts here. only me so far. also, the wi-fi in the kitchen is a bit weak.
+
+Sent from Outlook for Android"
+Email/5/0,Email,asap: mailbox size warning,I keep getting warnings that my mailbox is almost full. No rush.
+Email/5/1,Email,Mailbox size warning,"Good morning,
+
+How do I archive old emails? My mailbox is at 49.5 GB. I've already emptied deleted items. I already restarted my laptop.
+
+Nobody else has mentioned it. It keeps interrupting my work. In the next few days if possible.
+
+Thank you in advance.
+Mei"
+Email/6/0,Email,Work email on mobile,"Hiya,
+
+Email stopped syncing on my iPhone after I changed my password. Im using the Outlook app. Nobody else has mentioned it.
+
+Thanks a lot"
+Email/6/1,Email,Fwd: Work email on mobile,"Hiya,
+
+can you help me set up work email on my new android phone? i'm using the outlook app.
+
+i'm in the manchester office this week. it's only affecting me as far as i know. i'm losing time every day because of this.
+
+Thanks a lot"
+Email/7/0,Email,Mail issue,"Dear Service Desk,
+
+We haven't received any email for the last hour. Customers can't check out on the website.
+
+Many thanks,
+Yuki"
+Email/7/1,Email,RE: Mail issue,"Hello IT team,
+
+Our outgoing emails are being rejected as spam by customers' mail servers. The bounce message mentions an SPF failure. Ticket number from last time was INC06482. Whenever you get a chance. I'm totally blocked. It's happening to everyone in my team. PS: the VPN was slow last week but it's fine now.
+
+Many thanks,
+Olga"
+Email/7/2,Email,email problem,"The invoices@ maibox stopped receiving, and customers send payment confirmations there. Webmail shows the same. Please call me ASAP on my mobile. I'm totally blocked. Eery department is rreporting it.
+
+Sent from Outlook for Android"
+Email/8/0,Email,Attachment too large,"Hi!
+
+I cannot send a 30 MB file, it says it exceeds the sie limit. Its a scanned contract."
+Email/8/1,Email,Attachment too large,"Dear IT Support,
+
+PDF attachments arrive as winmail.dat for the people I send them to. It's a scanned contract. It keeps interrupting my work. Would be good to get this sorted this week.
+
+Kind regards,
+Elena"
+Hardware/0/0,Hardware,Can't start my laptop,"Hi!
+
+My MacBook Pro wont turn on at all, the power light doesnt come on. Ive tried a different charger. It keeps interrupting my work.
+
+thanks!"
+Hardware/0/1,Hardware,thinkpad t14 not powering on,"Hi
+
+I press the power button and nothing happens, even when it's plugged in. Sometime tthis week would be great.
+
+Sent from Outlook for Android"
+Hardware/0/2,Hardware,URGENT: Can't start my laptop,"Hello team,
+
+The laptop shows a black screen after the logo and then switches off. I've tried a different charger. Every minute counts here. This is for our CEO, who is presenting to investors at 11:30. I'm completely stuck.
+
+Kindly help on priority."
+Hardware/0/3,Hardware,Can't start my laptop,"Hiya,
+
+My desktop PC won't start, it just beeps three times when I press the power button. The charging light blinks orange. I held the poower button for 30 seconds like the guide says.
+
+I'm on a Mac. I can still work but it's frustrating. Would be good to get this sorted this week.
+
+cheers, Grace"
+Hardware/1/0,Hardware,Help,"Hi,
+
+My laptop screen flickers, especially when I join Teams calls. Please actually fix it this time. It's only affecting me as far as I know. Would be good to get this sorted this week. It keeps interrupting my work."
+Hardware/1/1,Hardware,Display problem on HP EliteBook 840,"Dear Sir/Madam,
+
+I dropped my HP EliteBook 840 and now the screen has a crack across the corner. It started for the past two days. We have a deadline at 11:30 today. We can't work at all.
+
+Kindly help on priority."
+Hardware/1/2,Hardware,Laptop screen issue,"Hi
+
+There are coloured lines across my screen and it's getting worse. It's fine when I connect an external monitor. I already restarted my notebook. Payroll has to be submitted by end of day. Only me so far. We can't work at all.
+
+Sent from my phone, sorry for typos"
+Hardware/1/3,Hardware,Screen problem,"Hi,
+
+The screen goes dim and I cannot change the brightness. Honestly this keeps happening. It started for the past two days. Only me so far. I'm presenting to a client this afternoon. I cannot do any work at all.
+
+Thanks."
+Hardware/10/0,Hardware,Spilled coffee on laptop,"Hi
+
+i spilled coffee on my keyboard and now some keys don't work. it smells a bit burnt. i cannot do my job until this is fixed. please treat this as an emergency.
+
+Sent from my phone, sorry for typos"
+Hardware/10/1,Hardware,Liquid spill on keyboard,"Dear Service Desk,
+
+I knocked a glass of water over my ThinkPad T14 and it switched off. We cannot work at all.
+
+Thank you in advance.
+Sophie"
+Hardware/2/0,Hardware,External monitor issue,"Morning all,
+
+My Dell 27 inch monitor isn't detected when I connect through the docking station. I've swapped the HDMI cable already. I tried logging out and back in. I can't do my job unttil this is fixed. Unrelated, but the VPN was slow last week but it's fine now.
+
+thanks!"
+Hardware/2/1,Hardware,screens not working with dock,"The dock stopped charging my computer and the screens stay black. The docks light is on but nothing happens. Ive swapped the HDMI cable already.
+
+Ticket number from last time was INC04482. Whenever you get a chance. We cant work at all. PS: could you add me to the all-staff list?
+
+Sent from Outlook for Android"
+Hardware/2/2,Hardware,High priority: External monitor issue,"Respected IT team,
+
+My external display goes black every few minutes when I'm docked. Whenever is convenient.
+
+Kindly do the needful."
+Hardware/2/3,Hardware,Docking station problem,"hey team
+
+Only one of my two monitors works through the dock for the past two days. Would be good to get this sorted this week.
+
+Thanks a lot"
+Hardware/3/0,Hardware,Need a new laptop charger,"Hello IT team,
+
+My laptop charger stopped working, I think it's broken. I tried it on another USB port. Only me so far. Whenever you get a chance.
+
+Many thanks,
+Olga"
+Hardware/3/1,Hardware,Logitech webcam broken,"Hello team,
+
+Could I get a new Logitech webcam? Mine is falling apart. I'm totally blocked. Nobody else has mentioned it. Unrelated, but could someone install Notepad++ for me when you have time?
+
+Thanks and regards,
+Daniel"
+Hardware/3/2,Hardware,!! jabra headset broken,"My Jabra headset only works some of the time, I have to keep unplugging it. I'm completely stuck."
+Hardware/3/3,Hardware,Logitech webcam broken,"Hello team,
+
+My notebook doesn't recognise my Logitech webcam anymore. It's about four years old. I tried it on another USB port.
+
+A colleague's one works on my laptop, so it's the device. I'm on a Mac. Just me, my colleagues are fine. Sometime this week would be great.
+
+Kindly do the needful."
+Hardware/4/0,Hardware,Battery not holding charge,"Morning all,
+
+my battery goes from 100% to 20% in about an hour. battery health in settings says 'service recommended'. payroll has to be submitted by end of day. it's slowing me down quite a bit.
+
+cheers, Sophie"
+Hardware/4/1,Hardware,Battery problem,"Respected IT team,
+
+The battery icon says 'plugged in, not charging'. I can manage without it for now.
+
+Please revert at the earliest."
+Hardware/4/2,Hardware,Battery not holding charge,"The rtackpad is lifting up, I think the battery might be swollen. It keeps interrupting my work. Whenever you get a chance.
+
+Sent from my phone, sorry for typos"
+Hardware/5/0,Hardware,Fan very loud,"Hello IT team,
+
+The laptop gets very hot and the fan is loud all the time. It keeps interrupting my work.
+
+Thank you in advance.
+Olga"
+Hardware/5/1,Hardware,Fan very loud,"Hi
+
+my thinkpad x1 carbn gets so hot it switches itself off during video calls. i keep it on a desk, not on my lap. it keeps interrupting my work. no rush.
+
+Sent from my phone, sorry for typos"
+Hardware/6/0,Hardware,Laptop for new starter,"Hiya,
+
+yuki starts in design next week and will need a laptop and two monitors. it's slowing me down quite a bit. whenever is convenient.
+
+Thanks a lot"
+Hardware/6/1,Hardware,hardware for new hire,"we have a new hire starting on monday, can we get a ddell latitude 7440 set up for them? could someone look at it before monday?
+
+Sent from my iPhone"
+Hardware/6/2,Hardware,Equipment request for Aisha,"Hi!
+
+Pease order a docking station and headset for our new team member Aisha. Same setup as the rest of Operations please. Their manager has approved it. Theyll be based in the Leeds office.
+
+Im in the Leeds office this week. I need this sorted before my 11:30 meeting. Im totally blocked. While I have you, who do I ask about a parking permit?
+
+cheers, Aisha"
+Hardware/7/0,Hardware,RE: Work phone not working,"Dear Service Desk,
+
+My desk phone shows 'No service' and I can't make calls. It's the phone I use for the on-call rota. Ticket number from last time was INC012482. It's slowing me down quite a bit. Sometime this week would be great. It's only affecting me as far as I know.
+
+Best regards,
+Priya (Marketing)"
+Hardware/7/1,Hardware,Work phone not working,"Respected IT team,
+
+The company iPhone I was given won't charge anymore. It's the phone I use for the on-call rota. I tried a different cable and plug.
+
+I'm on a Mac. Every minute counts here. Only me so far.
+
+Thanks and regards,
+Hannah"
+Hardware/7/2,Hardware,issue with my work phone,"Hi
+
+my work mobile's screen cracked and the touch doesn't respond in one corner. i tried a different cable and plug. it's the phone i use for the on-call rota.
+
+my manager asked me to raise a ticket. it keeps interrupting my work. in the next few days if possible.
+
+Sent from my iPhone"
+Hardware/8/0,Hardware,Problem in meeting room Thames,"Hi!
+
+the big screen in meeting room thames shows nothing when we plug in. the remote has new batteries. im losing time every day because of this. everyone sitting near me has the same issue. no rush. separately, the printer by the kitchen is low on toner.
+
+thx"
+Hardware/8/1,Hardware,The boardroom AV issue,the conference camera in the boardroom is broken.
+Hardware/8/2,Hardware,Meeting room equipment not working,"Hello team,
+
+The projector in Orion keeps turning itself off after a few minutes. The remote has new batteries. I'm losing time every day because of this. No rush.
+
+Please revert at the earliest."
+Hardware/9/0,Hardware,High priority: ThinkPad X1 Carbon won't boot properly,My laptop is making a clicking noise and files take forever to open. This is the third time I've reported this. It's making everything take twice as long.
+Hardware/9/1,Hardware,Laptop disk issue,"Hi!
+
+Windows says No bootable device found when I start up. I turned it off straight away. Only me so far. It keeps interrupting my work. Payroll has to be submitted by end of day.
+
+thanks!"
+Hardware/9/2,Hardware,Laptop disk issue,"Hello IT team,
+
+My computer says the disk is failing and to back up my files. I turned it off straight away. I haven't backed up my desktop folder recently.
+
+I already restarted my laptop. Sometime this week would be great. It keeps interrupting my work.
+
+Thank you in advance.
+Tom"
+Network/0/0,Network,Fwd: Wi-Fi not working properly,"hey team
+
+My Wi-Fi keeps disconnecting every few minutes. I can still work but it's frustrating. Whenever you get a chance. Only me so far."
+Network/0/1,Network,Bad wifi at my desk,"hey team
+
+i can see the corporate wi-fi but it doesn't connect, it just says 'can't connect to this network'. ticket number from last time was inc04482. it's only affecting me as far as i know. whenever you get a chance."
+Network/0/2,Network,FW: Wifi issues,"Wi-Fi is super slow at my desk on the 4th floor. Please actually fix it this time.
+
+Thanks."
+Network/0/3,Network,Wi-Fi not working properly,"Hello team,
+
+Teams calls keep dropping and websites time out, I think it's the Wi-Fi. I already restarted my computer. Would be good to get this sorted this week.
+
+Kindly do the needful."
+Network/1/0,Network,The company VPN not working,"Hiya,
+
+The company VPN fails with 'Connection attempt has failed' when I work from home. Whenever is convenient. Just me, my colleagues are fine.
+
+thx"
+Network/1/1,Network,VPN problem,The VPN connects but then I can't reach any internal sites. I can still work but it's frustrating.
+Network/1/2,Network,Can't use VPN from home,"Hi!
+
+GlobalProtect disconnects every 10 to 15 minutes. My home internet works fine otherwise. It's making everything take twice as long. Sometime this week would be great.
+
+cheers, Daniel"
+Network/1/3,Network,Can't use VPN from home,"Good morning,
+
+I get error 809 when I try to connect to the VPN. I tried logging out and back in. Only me so far.
+
+Many thanks,
+Olga"
+Network/2/0,Network,Internet down in the office,"Morning all,
+
+We cannot get online on the 3rd floor, wired or wireless. Im totally blocked. Customers cant check out on the website.
+
+thanks!"
+Network/2/1,Network,Network down,"Hiya,
+
+the internet is down in the austin office. everyone sitting near me has the same issue."
+Network/2/2,Network,URGENT - Network down,"Hi
+
+all the network ports in our area stopped working after the power cut. the switch in the comms cupboard has orange lights. phones on the network are also down.
+
+ticket number from last time was inc08482. whenever you get a chance. it's happening to everyone in my team. we can't work at all.
+
+Sent from Outlook for Android"
+Network/2/3,Network,ASAP: Internet down in the office,"internal sites and sap are unreachable from the toronto office, but the internet works. the switch in the comms cupboard has orange lights. phones on the network are also down.
+
+whenever you get a chance. we can't work at all. a few of us on the ground floor are affected.
+
+Thanks a lot"
+Network/3/0,Network,Issue,"Dear Service Desk,
+
+Everything online is really slow today, copying files to the HR SharePoint site takes ages. It's worse in the afternoon. Speed test attached.
+
+My manager asked me to raise a ticket. It's more of a request than a problem. Would be good to get this sorted this week. It's only affecting me as far as I know.
+
+Best regards,
+Arjun (Operations)"
+Network/3/1,Network,URGENT - Slow internet today,"Dear IT Support,
+
+Downloads crawl at about 1 Mbps in the office. I'm totally blocked. It's happening to everyone in my team. We have a deadline at 2pm today.
+
+Kind regards,
+Ben"
+Network/3/2,Network,network very slow,"Hi
+
+Video calls are choppy and freeze for people in the Logistics area. Speed test attached. Just me, my colleagues are fine. Whenever you get a chance.
+
+Sent from my iPhone"
+Network/4/0,Network,No connection at my desk,"Hiya,
+
+The network port at my new desk doesnt work, the light by the cable never comes on. The desk number is on the label: 2nd floor-17. I tride a different cable.
+
+thanks!"
+Network/4/1,Network,Network port not working,"Hi!
+
+When I plug in the ethernet cable it says 'Unidentified network'. I tried a different cable. I can't do my job until this is fixed. Please could it be fixed today? Separately, my mouse is a bit worn out, could I get a new one at some point?
+
+Thanks a lot"
+Network/5/0,Network,Intranet not loading,"Hi,
+
+I get ERR_NAME_NOT_RESOLVED for the intranet but Google works. I've been waiting two days for a reply already. I'm losing time every day because of this. This needs immediate attention."
+Network/5/1,Network,intranet not loading,"Some websites will not load at all, others are fine. Not urgent."
+Network/5/2,Network,ASAP: DNS error,the intranet works if i type the ip address but not the name. i'm totally blocked.
+Network/6/0,Network,ASAP: Guest Wi-Fi,We have visitors coming on Thursday who will need guest Wi-Fi. It's slowing me down quite a bit.
+Network/6/1,Network,Guest wifi for visitors,"Good morning,
+
+The guest Wi-Fi portal isn't sending the access code to our visitors. Ticket number from last time was INC04482. Not urgent. It's making everything take twice as long.
+
+Many thanks,
+Elena"
+Network/7/0,Network,Remote site has no network,"Hi
+
+The London warehouse lost its etwork connection and the handheld scanners cannot sync. The internet provider says there's no fault on their side. I need this sorted before my 9am tomorrow meeting. I can't do my job until this is fixed. We're losing sales every minute this is down.
+
+Sent from Outlook for Android"
+Network/7/1,Network,Leeds site offline,"hey team
+
+the card machines in our leeds shop cannot connect because the network is down. the router lghts are all red. the internet provider says there's no fault on their side.
+
+i'm working from home today. it's happeinng to everyone in my team. i need this ssorted before my noon meeting. i can't do any work at all.
+
+Thanks a lot"
+Network/7/2,Network,Remote site has no network,"Morning all,
+
+the ink to the manchester office seems to be down, they can't raech any of our systems. the internet provider says there's no fault on their side.
+
+the router lights are all red. my manager asked me to raise a ticket. ps: could you add me to the all-staff list?
+
+thx"
+Printer/0/0,Printer,Printer jam,"Dear IT Support,
+
+The printer next to the kitchen keeps saying paper jam but there's no paper stuck. I opened all the doors and checked. I'm in the Singapore office this week. It's happening to everyone in my team. I'm completely stuck.
+
+Kind regards,
+Ben"
+Printer/0/1,Printer,High priority: Issue,"Dear Sir/Madam,
+
+The HP LaserJet on the 3rd floor is jammed in tray 2 and I cannot get the paper out. Whenever you get a chance.
+
+Kindly do the needful."
+Printer/0/2,Printer,Paper jam,the big xerox by reception jams on every double-sided job. it's happening to everyone in my team.
+Printer/1/0,Printer,can't print,My print jobs go to the queue but nothing comes out of the Ricoh on floor 2. Everyone sitting near me has the same issue.
+Printer/1/1,Printer,print jobs stuck,The printer next to the kitchen shows as offline on my computer. Could someone look at it before Tuesday?
+Printer/1/2,Printer,Print jobs stuck,"Dear Sir/Madam,
+
+Jobs to the Ricoh on floor 2 just sit in the queue. It's only affecting me as far as I know. It's not stopping me from working. Whenever is convenient.
+
+Please revert at the earliest."
+Printer/2/0,Printer,Printer setup,"Dear Sir/Madam,
+
+How do I add the HP LaserJet on the 3rd floor to my new laptop? Unrelated, but my mouse is a bit worn out, could I get a new one at some point?
+
+Please revert at the earliest."
+Printer/2/1,Printer,Can't add printer,"Morning all,
+
+The colour printer in Marketing doesn't show up in the list when I try to add it. Whenever is convenient.
+
+Thanks a lot"
+Printer/2/2,Printer,problem,Printing to the HP LaserJet on the 3rd floor from my Mac gives pages of garbled characters. It's not stopping me from working.
+Printer/3/0,Printer,Bad print quality,"Hi IT,
+
+Everything printed from the Ricoh on floor 2 has a grey streak down the middle. My manager asked me to raise a ticket. It's only affecting me as far as I know. I'm losing time every day because of this. Whenever is convenient.
+
+cheers, Lucas"
+Printer/3/1,Printer,Bad print quality,"Morning all,
+
+Prints from the HP LaserJet on the 3rd floor are very faded, I think the toner is low. Would be good to get this sorted this week.
+
+thanks!"
+Printer/3/2,Printer,Printouts look wrong,coolours are completely wrong on the colouur printer in marketing. whenever you get a chance.
+Printer/4/0,Printer,Scan to email not working,"Dear IT Support,
+
+When I scan on the Ricoh on floor 2 the email never arrives in my inbox. It worked last week. Normal emails arrive fine.
+
+Whenever you get a chance. I can manage without it for now. Only me so far.
+
+Best regards,
+Grace (Design)"
+Printer/4/1,Printer,Can't scan,"Scan to folder on the colour printer in Marketing fails with 'Cannot connect to server'. Normal emails arrive fine. It's slowing me down quite a bit. I'm presenting to a client this afternoon.
+
+Thanks a lot"
+Printer/4/2,Printer,FW: ASAP: Request,The scanner on the big Xerox by reception shows SMTP error after scanning. Im presenting to a client this afternoon.
+Printer/5/0,Printer,need toner,The Ricoh on floor 2 is out of black toner. Would be godo to get this sorted this week.
+Printer/5/1,Printer,toner replacement,can we get more toner cartridges for the big xerox by reception? not urgent.
+Printer/6/0,Printer,Label printer down,the warehouse label printer stopped printing and we cannot ship orders. nobody in the company can work.
+Printer/6/1,Printer,Can't print shipping labels,"Respected IT team,
+
+The shipping label printer at the dispatch desk only prints blank labels. The courier collects at 10am. I need this sorted before my 10am meeting.
+
+Kindly help on priority."
+Software/0/0,Software,AutoCAD not responding,"Good morning,
+
+AutoCAD crashes every time I try to open a file. The error says 'The application was unable to start correctly (0xc000007b)'.
+
+I tried repairing Office from the Control Panel. I'm on a Mac. Just me, my colleagues are fine.
+
+Thank you in advance.
+Grace"
+Software/0/1,Software,ASAP: Zoom crash,"Hello team,
+
+Zoom freezes and then closes without any error message. I've restarted my laptop twice. It started after the update IT pushed last night.
+
+The error says 'The application was unable to start correctly (0xc000007b)'. I tried logging out and back in. I can't do any work at all. I need this sorted before my 9am tomorrow meeting.
+
+Please revert at the earliest."
+Software/0/2,Software,URGENT - QuickBooks crash,Whenever I open QuickBooks it says Not responding and I have to force quit it. It started after the latest patch. I can still work but its frustrating.
+Software/0/3,Software,Zoom keeps crashing,"Dear Sir/Madam,
+
+Zoom crashes when I open files from the HR SharePoint site. The error says 'The application was unable to start correctly (0xc000007b)'. I can still work but it's frustrating. No rush. It's only affecting me as far as I know.
+
+Kindly help on priority."
+Software/1/0,Software,Need Tableau Desktop installed,"Dear Sir/Madam,
+
+Would you be able to kindly install Tableau Desktop on my laptop? I need it for a project. It's in the approved software list I think. I'm on a Mac if that matters.
+
+I'm on a Mac. It's slowing me down quite a bit. Nobody else has mentioned it.
+
+Kindly do the needful."
+Software/1/1,Software,URGENT: Please install Docker Desktop,"Hi IT,
+
+I need Docker Desktop but the installler asks for an admin password. It's in the approved software list I think.
+
+My manager has approved this. ust me, my colleagues are fine. Also, I still cannot see the HR SharePoint site, but that can wait.
+
+thx"
+Software/1/2,Software,adobe photoshop request,"Requesting Adobe Photoshop for my role, I don't have it in Software Center. In the next few days if possible."
+Software/10/0,Software,Computer running slow,"My computer is very slow, it takes 10 minutes to start and every program lags. I only have Outlook and Excel open.
+
+I've restarted it a few times. I'm on a Mac. I can manage without it for now."
+Software/10/1,Software,Computer running slow,"Dear Service Desk,
+
+Something is using 100% CPU and my laptop is basically unusable. I've restarted it a few times. Nobody else has mentioned it.
+
+Many thanks,
+Carlos"
+Software/10/2,Software,RE: Something using all the CPU,"Good morning,
+
+Task Manager shows a process called 'Antimalware Service' using most of the memory. I only have Outlook and Excel open.
+
+I've restarted it a few times. I can manage without it for now.
+
+Kind regards,
+Carlos"
+Software/2/0,Software,help please,"Hi
+
+Excel says my licence has expired and its now in read-only mode. Its making everything take twice as long.
+
+Sent from Outlook for Android"
+Software/2/1,Software,QuickBooks licence expired,"Hi,
+
+QuickBooks keeps asking me to sign in and then says I don't have a licence. This is the third time I've reported this. I can't do my job until this is fixed.
+
+Daniel"
+Software/2/2,Software,URGENT - AutoCAD says unlicensed,"Dear IT Support,
+
+AutoCAD shows 'Unlicensed Product' across the top. I signed out and back in. Only me so far. It's slowing me down quite a bit.
+
+Best regards,
+Omar (HR)"
+Software/3/0,Software,FW: Update problem,My laptop has been stuck on 'Working on updates 35%' for an hour. I've been waiting two days for a reply already. I'm losing time every day because of this.
+Software/3/1,Software,Problem after update,"Morning all,
+
+the update it pushed last night failde with error 0x800f0922 and keeps retrying. just me, my colleagues are fine.
+
+cheers, Yuki"
+Software/3/2,Software,Update problem,"Hi!
+
+after the windows update my laptop is really slow and apps take ages to open. there's plenty of disk space. ticket number from last time was inc08482. i'm totally blocked. payroll has to be submitted by end of day. just me, my colleagues are fine."
+Software/4/0,Software,FW: Problem with Jira,"Dear Sir/Madam,
+
+Jira shows 'Internal Server Error' when I try to submit a form.
+
+Kindly help on priority."
+Software/4/1,Software,SAP not loading,"sap is extremely slow today, pages take over a minute to load while other sites are fine. everyone sitting near me has the same issue."
+Software/4/2,Software,SAP error,"Dear Service Desk,
+
+I get a blank white page when I open SAP. Screenshot attached. I cannot do my job until this is fixed. Please treat this as an emergency. Our support line is down and customers can't reach us.
+
+Kind regards,
+Daniel"
+Software/4/3,Software,help please,"Good morning,
+
+Reports in the ERP are still showing last week's data. It does the same thing in a different browser. I'm in the Pune office this week. Whenever you get a chance. It's not a big deal. Also, is it okay to use my personal USB stick for presentations?
+
+Thank you in advance.
+Elena"
+Software/5/0,Software,Problem with Chrome,"Good morning,
+
+Chrome keeps crashing when I have more than a few tabs open. I've disabled my extensions. I reinstalled it yesterday.
+
+My manager asked me to raise a ticket. It's only affecting me as far as I know. It keeps interrupting my work. In the next few days if possible.
+
+Kind regards,
+James"
+Software/5/1,Software,Problem with Edge,"Dear Service Desk,
+
+Edge says my profile could not be loaded. I've disabled my extensions. I have a workaround for now. Would be good to get this sorted this week.
+
+Best regards,
+Omar (Design)"
+Software/5/2,Software,Firefox problems,"hey team
+
+Some buttons in the ERP don't work in Firefox but do work in another browser. I reinstalled it yesterday. I'm losing time every day because of this.
+
+thx"
+Software/6/0,Software,issue,"Our month-end Excel macro stopped working after the update, it gives a 'Compile error'. In the next few days if possible."
+Software/6/1,Software,ASAP: Issue with an Excel file,"hey team
+
+excel says the file is corrupt and can't be opened. nobody else has mentioned it.
+
+Thanks a lot"
+Software/6/2,Software,Excel error,"Dear Sir/Madam,
+
+Excel formulas show #REF! after I copied the sheet to a new workbook. It's not a big deal.
+
+Please revert at the earliest."
+Software/7/0,Software,Word formatting issue,"Hello IT team,
+
+Word keeps changing my document formatting every time I save. It only happens with this one document.
+
+Sometime this week would be great. I'm losing time every day because of this.
+
+Thank you in advance.
+Aisha"
+Software/7/1,Software,Word formatting issue,"Hi,
+
+Track changes in Word won't turn off on a contract I'm editing. Honestly this keeps happening. Only me so far. I can still work but it's frustrating. Unrelated, but the scanner on our floor sometimes takes ages to send."
+Software/8/0,Software,teams stuck loading,"Teams is stuck on the loading screen with the logo spinning. Reinstalling didn't help. Not urgent. It's slowing me down quite a bit.
+
+Sent from Outlook for Android"
+Software/8/1,Software,Teams stuck loading,"Respected IT team,
+
+Teams keeps signing me out and telling me to update, but the update fails. It's slowing me down quite a bit.
+
+Kindly help on priority."
+Software/9/0,Software,Help,"Dear Service Desk,
+
+Zoom can't find my microphone even though it wokrs in other apps. Payroll has to be submitted by end of day.
+
+Thank you in advance.
+Daniel"
+Software/9/1,Software,Zoom audio problem,"Hi,
+
+People can't hear me in Zoom, but the mic test in Windows works. This is the third time I've reported this. I'm losing time every day because of this. Unrelated, but the printer by the kitchen is low on toner."

@@ -1,0 +1,13 @@
+test_id,scenario,affected_scope,work_continuity,alternative_available,safety_risk,expected_impact,actual_impact,expected_urgency,actual_urgency,expected_priority,actual_priority,result
+T01,"Computer malfunction, spare computer available",individual,full,yes,False,low,low,low,low,low,low,PASS
+T02,"Computer malfunction, work completely stopped",individual,none,no,False,low,low,high,high,medium,medium,PASS
+T03,Several employees experiencing computer problems,multiple,partial,no,False,medium,medium,medium,medium,medium,medium,PASS
+T04,Several employees unable to work,multiple,none,no,False,medium,medium,high,high,high,high,PASS
+T05,Department experiencing computer problems,department,partial,no,False,high,high,medium,medium,high,high,PASS
+T06,Entire department unable to work,department,none,no,False,high,high,high,high,critical,critical,PASS
+T07,Organization-wide network failure,organization,none,no,False,high,high,high,high,critical,critical,PASS
+T08,Computer emitting smoke,individual,partial,yes,True,low,low,high,high,critical,critical,PASS
+T09,"Department equipment failure, alternative available",department,full,yes,False,high,high,low,low,medium,medium,PASS
+T10,"Primary equipment unavailable, alternative available",multiple,none,yes,False,medium,medium,medium,medium,medium,medium,PASS
+T11,Minor equipment malfunction affecting several employees,multiple,full,not_applicable,False,medium,medium,low,low,low,low,PASS
+T12,Individual employee experiencing partial disruption,individual,partial,not_applicable,False,low,low,medium,medium,low,low,PASS

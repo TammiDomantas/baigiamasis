@@ -1,0 +1,76 @@
+text,expected_category,predicted_category,decision_score,correct,accepted,classification_status,final_category
+Every time I sign into Windows the desktop restarts.,IT problemos,IT problemos,0.015218851437618752,True,False,manual_review,
+Files on the departmental server open with a permission error.,IT problemos,IT problemos,0.8089500808427537,True,True,completed,IT problemos
+The VPN connects but internal websites remain unreachable.,IT problemos,IT problemos,0.4914751059323479,True,True,completed,IT problemos
+My keyboard enters the wrong characters after a system update.,IT problemos,IT problemos,0.42828458122065916,True,True,completed,IT problemos
+The video meeting application cannot detect my webcam.,IT problemos,IT problemos,0.7831739078054494,True,True,completed,IT problemos
+A blue screen appears when I start the workstation.,IT problemos,IT problemos,0.47261023434252003,True,True,completed,IT problemos
+The inventory program refuses to save new records.,IT problemos,IT problemos,-0.09464606578284929,True,False,manual_review,
+The network connection drops whenever large files are transferred.,IT problemos,IT problemos,0.6554342718198298,True,True,completed,IT problemos
+My computer cannot recognize a USB storage device.,IT problemos,IT problemos,0.5667374825091578,True,True,completed,IT problemos
+The mail application keeps asking for credentials despite a successful login.,IT problemos,IT problemos,-0.06523012519654153,True,False,manual_review,
+A fluorescent tube above the workbench flashes continuously.,Elektros ir apšvietimo problemos,IT problemos,-0.1939555101384176,False,False,manual_review,
+The power outlet beside the copier produces sparks.,Elektros ir apšvietimo problemos,Elektros ir apšvietimo problemos,1.3638055164878742,True,True,completed,Elektros ir apšvietimo problemos
+The parking lot lamps fail to switch on after sunset.,Elektros ir apšvietimo problemos,Elektros ir apšvietimo problemos,0.21904069908410007,True,True,completed,Elektros ir apšvietimo problemos
+A fuse keeps blowing in the office lighting circuit.,Elektros ir apšvietimo problemos,Elektros ir apšvietimo problemos,1.031079175197076,True,True,completed,Elektros ir apšvietimo problemos
+The dimmer in the training room no longer changes brightness.,Elektros ir apšvietimo problemos,IT problemos,0.029875079488351663,False,False,manual_review,
+The electrical cabinet smells of burnt insulation.,Elektros ir apšvietimo problemos,Elektros ir apšvietimo problemos,1.1059387732781227,True,True,completed,Elektros ir apšvietimo problemos
+The socket faceplate has cracked and exposed wiring.,Elektros ir apšvietimo problemos,Elektros ir apšvietimo problemos,0.19448284123099957,True,False,manual_review,
+The stairwell lighting turns off while people are still walking there.,Elektros ir apšvietimo problemos,Elektros ir apšvietimo problemos,-0.07120175547552321,True,False,manual_review,
+Power is missing from every wall outlet in the reception area.,Elektros ir apšvietimo problemos,Elektros ir apšvietimo problemos,1.1053906577860764,True,True,completed,Elektros ir apšvietimo problemos
+The illuminated emergency route marker is dark.,Elektros ir apšvietimo problemos,Elektros ir apšvietimo problemos,0.5358903522736376,True,True,completed,Elektros ir apšvietimo problemos
+The lift stops several centimeters below the landing.,Įranga ir prietaisai,IT problemos,-0.3017128439406102,False,False,manual_review,
+The freezer in the break room has started thawing its contents.,Įranga ir prietaisai,IT problemos,-0.24086579207912667,False,False,manual_review,
+The office shredder jams even with a single sheet of paper.,Įranga ir prietaisai,IT problemos,0.13943519015514727,False,False,manual_review,
+The dryer runs but the clothes remain wet.,Įranga ir prietaisai,Įranga ir prietaisai,0.21849693315013197,True,True,completed,Įranga ir prietaisai
+The vending machine accepts payment but does not release the product.,Įranga ir prietaisai,IT problemos,-0.016787705899585614,False,False,manual_review,
+The kitchen oven cannot reach its selected temperature.,Įranga ir prietaisai,Įranga ir prietaisai,0.3738960486910037,True,True,completed,Įranga ir prietaisai
+The floor cleaning machine will not rotate its brushes.,Įranga ir prietaisai,Įranga ir prietaisai,-0.19674861622541207,True,False,manual_review,
+The staff room toaster fails to heat on one side.,Įranga ir prietaisai,IT problemos,-0.29744830558276236,False,False,manual_review,
+The ice maker produces no ice despite a full water supply.,Įranga ir prietaisai,Pastatų priežiūra ir remontas,-0.24824338202739954,False,False,manual_review,
+The paper laminator rollers have seized.,Įranga ir prietaisai,IT problemos,0.1475590693907331,False,False,manual_review,
+The entrance door scrapes against the floor and will not close.,Pastatų priežiūra ir remontas,Pastatų priežiūra ir remontas,0.8246060939344504,True,True,completed,Pastatų priežiūra ir remontas
+A section of ceiling plaster has fallen in the hallway.,Pastatų priežiūra ir remontas,Pastatų priežiūra ir remontas,0.15510034777800547,True,False,manual_review,
+The pipe beneath the kitchen sink is leaking at a joint.,Pastatų priežiūra ir remontas,Pastatų priežiūra ir remontas,1.1357073030788873,True,True,completed,Pastatų priežiūra ir remontas
+The accessible restroom has a damaged grab rail.,Pastatų priežiūra ir remontas,Pastatų priežiūra ir remontas,0.060878257029454985,True,False,manual_review,
+Rain collects inside the building near the basement window.,Pastatų priežiūra ir remontas,Pastatų priežiūra ir remontas,0.5743805424619053,True,True,completed,Pastatų priežiūra ir remontas
+The staircase has a broken step edge.,Pastatų priežiūra ir remontas,Pastatų priežiūra ir remontas,0.18582429870392497,True,False,manual_review,
+The bathroom drain emits sewage odors and drains slowly.,Pastatų priežiūra ir remontas,Pastatų priežiūra ir remontas,0.94182223944305,True,True,completed,Pastatų priežiūra ir remontas
+The exterior wall has a widening crack.,Pastatų priežiūra ir remontas,Pastatų priežiūra ir remontas,1.0045723723701112,True,True,completed,Pastatų priežiūra ir remontas
+The window latch is broken and the window cannot be secured.,Pastatų priežiūra ir remontas,Pastatų priežiūra ir remontas,0.14086214332315933,True,False,manual_review,
+The pavement outside the main entrance has sunk unevenly.,Pastatų priežiūra ir remontas,Pastatų priežiūra ir remontas,-0.27118017264508487,True,False,manual_review,
+The room temperature remains at 15 degrees despite the heating being on.,Šildymas ir vėdinimas,Šildymas ir vėdinimas,1.3104993447305322,True,True,completed,Šildymas ir vėdinimas
+The ventilation system stops supplying fresh air in the afternoon.,Šildymas ir vėdinimas,Šildymas ir vėdinimas,-0.0004170672102072892,True,False,manual_review,
+The cooling unit repeatedly switches off before reaching the set temperature.,Šildymas ir vėdinimas,Šildymas ir vėdinimas,-0.021500555576558722,True,False,manual_review,
+The fan coil in the meeting room makes a grinding noise.,Šildymas ir vėdinimas,IT problemos,0.03433644108116066,False,False,manual_review,
+The central heating pump appears to have stopped circulating water.,Šildymas ir vėdinimas,Šildymas ir vėdinimas,0.08793478546314326,True,False,manual_review,
+The air conditioner leaks condensation from its indoor unit.,Šildymas ir vėdinimas,Šildymas ir vėdinimas,0.812333123983788,True,True,completed,Šildymas ir vėdinimas
+The supply air in the laboratory is unusually hot.,Šildymas ir vėdinimas,IT problemos,-0.3438776532388813,False,False,manual_review,
+The thermostat display is blank and the heating cannot be adjusted.,Šildymas ir vėdinimas,Šildymas ir vėdinimas,1.6770200051054034,True,True,completed,Šildymas ir vėdinimas
+The exhaust duct in the kitchen has very weak suction.,Šildymas ir vėdinimas,IT problemos,-0.26422894048632756,False,False,manual_review,
+The heat pump shows a defrost error and the rooms are getting colder.,Šildymas ir vėdinimas,Šildymas ir vėdinimas,0.1460526532183214,True,False,manual_review,
+My employee badge was stolen on the bus.,unknown,IT problemos,0.21589836377344546,False,True,completed,IT problemos
+Please send me the payslip for last month.,unknown,Pastatų priežiūra ir remontas,-0.25562947225178134,False,False,manual_review,
+I want to apply for a different position in the company.,unknown,IT problemos,-0.0785406836895873,False,False,manual_review,
+Can the reception desk arrange a visitor pass?,unknown,IT problemos,0.059251720929682866,False,False,manual_review,
+My expense claim has not been approved.,unknown,IT problemos,-0.2613143580193594,False,False,manual_review,
+I need to enroll my child in the company family event.,unknown,IT problemos,-0.23702117740885337,False,False,manual_review,
+Please confirm the date of the next staff meeting.,unknown,IT problemos,-0.19165523297608292,False,False,manual_review,
+Who is responsible for approving my shift swap?,unknown,IT problemos,-0.19911112298167255,False,False,manual_review,
+I would like to request unpaid leave.,unknown,Pastatų priežiūra ir remontas,-0.18631112561507274,False,False,manual_review,
+Please change the bank account used for my wages.,unknown,IT problemos,-0.21261091707235164,False,False,manual_review,
+The supplier sent an invoice with the wrong company name.,unknown,IT problemos,-0.04473124398455208,False,False,manual_review,
+Can we arrange refreshments for a training session?,unknown,IT problemos,-0.2770291784959083,False,False,manual_review,
+I need a certificate confirming my employment.,unknown,Įranga ir prietaisai,-0.2167393218773364,False,False,manual_review,
+A parcel addressed to me has not arrived at reception.,unknown,IT problemos,-0.17112650540664764,False,False,manual_review,
+Please provide the contact details of our insurance representative.,unknown,Pastatų priežiūra ir remontas,-0.251703714300615,False,False,manual_review,
+I want to nominate a colleague for an employee award.,unknown,IT problemos,-0.3769817996584496,False,False,manual_review,
+Can I get a replacement name tag for my uniform?,unknown,IT problemos,-0.1337569464320098,False,False,manual_review,
+The parking allocation policy seems unfair.,unknown,Elektros ir apšvietimo problemos,0.046808760328886256,False,False,manual_review,
+Please arrange an interpreter for a client appointment.,unknown,IT problemos,-0.3400128178705455,False,False,manual_review,
+I need to update the emergency contact in my personnel file.,unknown,IT problemos,-0.1952518051945229,False,False,manual_review,
+Could the team meeting be moved to another day?,unknown,IT problemos,-0.002008986402241647,False,False,manual_review,
+Please approve my request to work from home.,unknown,IT problemos,0.15808251890658181,False,False,manual_review,
+I have a question about the company pension scheme.,unknown,IT problemos,0.06864421105356353,False,False,manual_review,
+The catering order contains the wrong number of meals.,unknown,IT problemos,-0.22534602048664154,False,False,manual_review,
+Please reimburse the cost of my train ticket.,unknown,Pastatų priežiūra ir remontas,-0.016389512928579097,False,False,manual_review,

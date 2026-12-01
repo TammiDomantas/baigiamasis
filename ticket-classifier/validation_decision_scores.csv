@@ -1,0 +1,76 @@
+text,expected_category,predicted_category,decision_score,correct
+My laptop freezes whenever I open the spreadsheet.,IT problemos,IT problemos,0.8449581308963202,True
+The shared network drive is no longer accessible.,IT problemos,IT problemos,0.12336869920452259,True
+I cannot print from my workstation although the printer is online.,IT problemos,IT problemos,0.8117208068909438,True
+The browser crashes when I open our internal portal.,IT problemos,IT problemos,0.7167650778293255,True
+My desktop cannot obtain an IP address.,IT problemos,IT problemos,0.07535603332171337,True
+The accounting application displays a database connection error.,IT problemos,IT problemos,0.31608947687412225,True
+The mouse pointer moves but clicks are not registered.,IT problemos,IT problemos,-0.09165364418691228,True
+Our office Wi-Fi disconnects every few minutes.,IT problemos,IT problemos,0.9926108321073215,True
+The latest software update fails to install.,IT problemos,IT problemos,0.15084264586573554,True
+My work email client will not synchronize messages.,IT problemos,IT problemos,0.5372453737851024,True
+The wall socket near reception is loose and warm.,Elektros ir apšvietimo problemos,Pastatų priežiūra ir remontas,0.8201892066857559,False
+Two ceiling lamps in the meeting room have stopped working.,Elektros ir apšvietimo problemos,IT problemos,-0.0667676582427149,False
+The circuit breaker trips whenever the corridor lights are switched on.,Elektros ir apšvietimo problemos,Elektros ir apšvietimo problemos,1.5639156703427626,True
+The emergency exit sign is no longer illuminated.,Elektros ir apšvietimo problemos,IT problemos,-0.26769822765251394,False
+There is a buzzing sound from the electrical distribution panel.,Elektros ir apšvietimo problemos,Elektros ir apšvietimo problemos,1.6984906452564246,True
+The light switch in the stairwell does nothing.,Elektros ir apšvietimo problemos,Elektros ir apšvietimo problemos,1.5578540751265588,True
+Several outlets in the laboratory have no power.,Elektros ir apšvietimo problemos,Elektros ir apšvietimo problemos,1.0919594454709687,True
+The outdoor security light stays on during daylight.,Elektros ir apšvietimo problemos,Elektros ir apšvietimo problemos,0.8139208313454804,True
+A damaged electrical cable is visible beside the wall.,Elektros ir apšvietimo problemos,Elektros ir apšvietimo problemos,0.20354784893630384,True
+The lights dim whenever the neighboring room uses its sockets.,Elektros ir apšvietimo problemos,Elektros ir apšvietimo problemos,0.9230083677421839,True
+The refrigerator in the staff kitchen is not keeping food cold.,Įranga ir prietaisai,Įranga ir prietaisai,1.243812840117259,True
+The elevator doors repeatedly reopen without closing.,Įranga ir prietaisai,Įranga ir prietaisai,1.975781053784288,True
+The dishwasher leaves water at the bottom after a cycle.,Įranga ir prietaisai,Įranga ir prietaisai,0.463042363936472,True
+The photocopier has a broken paper feed mechanism.,Įranga ir prietaisai,IT problemos,0.039690111721039145,False
+The washing machine drum does not rotate.,Įranga ir prietaisai,Įranga ir prietaisai,1.5476928682544664,True
+The automatic coffee machine leaks from its reservoir.,Įranga ir prietaisai,IT problemos,0.09803694972837759,False
+The microwave turntable has stopped spinning.,Įranga ir prietaisai,Įranga ir prietaisai,2.137827284597855,True
+The water dispenser no longer dispenses cold water.,Įranga ir prietaisai,Pastatų priežiūra ir remontas,0.9779150380650141,False
+The vacuum cleaner loses suction despite an empty bag.,Įranga ir prietaisai,IT problemos,-0.31602646614172425,False
+The electric kettle shuts off before the water boils.,Įranga ir prietaisai,Pastatų priežiūra ir remontas,0.4670533866552213,False
+Water is dripping through the ceiling after rainfall.,Pastatų priežiūra ir remontas,Pastatų priežiūra ir remontas,1.0296840901656297,True
+The toilet in the ground floor restroom will not flush.,Pastatų priežiūra ir remontas,Pastatų priežiūra ir remontas,0.8561886177990086,True
+A floor tile near the entrance has come loose.,Pastatų priežiūra ir remontas,Pastatų priežiūra ir remontas,0.5784738520777817,True
+The window frame lets rainwater into the office.,Pastatų priežiūra ir remontas,Pastatų priežiūra ir remontas,0.9416372668433148,True
+The door handle has detached from the meeting room door.,Pastatų priežiūra ir remontas,Pastatų priežiūra ir remontas,1.1276734242043722,True
+The sink drain is blocked and water backs up.,Pastatų priežiūra ir remontas,Pastatų priežiūra ir remontas,1.907962066962937,True
+A crack has appeared in the plaster beside the stairs.,Pastatų priežiūra ir remontas,Pastatų priežiūra ir remontas,0.23642077876824902,True
+The handrail on the ramp is unstable.,Pastatų priežiūra ir remontas,Pastatų priežiūra ir remontas,0.2554001405665038,True
+The roof gutter is overflowing onto the walkway.,Pastatų priežiūra ir remontas,Pastatų priežiūra ir remontas,0.43226530520860224,True
+The restroom tap cannot be turned off completely.,Pastatų priežiūra ir remontas,IT problemos,-0.03941578421624592,False
+The radiator in our office remains cold all morning.,Šildymas ir vėdinimas,IT problemos,-0.11153648309233788,False
+The air conditioning unit blows warm air despite its cooling setting.,Šildymas ir vėdinimas,Šildymas ir vėdinimas,2.4446619395451057,True
+The ventilation grille in the conference room has no airflow.,Šildymas ir vėdinimas,IT problemos,0.13068779356975313,False
+The thermostat does not respond when the temperature is adjusted.,Šildymas ir vėdinimas,Šildymas ir vėdinimas,0.45969216842838423,True
+The heating pipes make a loud knocking sound.,Šildymas ir vėdinimas,Šildymas ir vėdinimas,1.1400660019725386,True
+The extraction fan in the restroom has stopped running.,Šildymas ir vėdinimas,IT problemos,-0.18932781890978875,False
+The office becomes unbearably hot when the HVAC system starts.,Šildymas ir vėdinimas,Šildymas ir vėdinimas,1.8147030454427604,True
+The boiler displays a heating fault warning.,Šildymas ir vėdinimas,Šildymas ir vėdinimas,0.6018576889609718,True
+Cold air comes from the supply vent during winter.,Šildymas ir vėdinimas,Šildymas ir vėdinimas,0.20271577974665,True
+The air conditioning system produces a persistent rattling noise.,Šildymas ir vėdinimas,Šildymas ir vėdinimas,1.9492747361566996,True
+I lost my employee access card.,unknown,IT problemos,-0.0240362590944021,False
+Please update my home address in the personnel records.,unknown,IT problemos,-0.06916097639809175,False
+How many annual leave days do I have left?,unknown,IT problemos,-0.18705367056494748,False
+My salary payment appears to be incorrect.,unknown,Pastatų priežiūra ir remontas,-0.347478633468861,False
+I need a copy of my employment contract.,unknown,Pastatų priežiūra ir remontas,0.010266412654287571,False
+Can I reserve a meeting room for Friday?,unknown,IT problemos,0.0845131536903252,False
+Please order more notebooks for our team.,unknown,Pastatų priežiūra ir remontas,-0.24738324488760202,False
+I would like to change my working hours.,unknown,IT problemos,-0.38654321875163894,False
+Where can I find the travel reimbursement form?,unknown,IT problemos,0.004558559234168202,False
+A colleague left a jacket in the cafeteria.,unknown,IT problemos,-0.11589295864696096,False
+Please register me for the first aid course.,unknown,Pastatų priežiūra ir remontas,-0.1956660619455447,False
+I need permission to attend a conference.,unknown,IT problemos,-0.21010899014136455,False
+Who approves overtime requests?,unknown,IT problemos,-0.16326563968786556,False
+The lunch menu does not include vegetarian options.,unknown,IT problemos,-0.14332195072240875,False
+Please arrange a taxi for our visitor.,unknown,IT problemos,-0.4085372738840144,False
+I want to report a disagreement with my supervisor.,unknown,Pastatų priežiūra ir remontas,-0.4730909434608811,False
+Can I borrow a company vehicle tomorrow?,unknown,IT problemos,0.07647333208385518,False
+Please add my name to the staff mailing list.,unknown,IT problemos,-0.06478405296374115,False
+I need a new uniform in a larger size.,unknown,IT problemos,-0.006527616234972333,False
+Where should I submit my medical certificate?,unknown,IT problemos,-0.1367492669936532,False
+Please book a hotel for my business trip.,unknown,Pastatų priežiūra ir remontas,-0.379584151227651,False
+The cleaning schedule is inconvenient for our team.,unknown,IT problemos,-0.14365180968610444,False
+I would like to cancel my parking permit.,unknown,IT problemos,-0.2800781752739502,False
+Can someone translate this customer letter?,unknown,IT problemos,-0.2980468169916171,False
+Please approve the purchase of office chairs.,unknown,IT problemos,-0.15033332843125963,False
