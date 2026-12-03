@@ -1,7 +1,7 @@
 from fastapi import FastAPI, Depends, HTTPException
 from sqlalchemy.orm import Session
 from database import SessionLocal
-from models import Ticket, User, Category
+from models import Ticket, User, Category, Priority, Status
 from schemas import TicketCreate, TicketResponse
 from classifier import classify_ticket
 from priority import calculate_priority
@@ -58,6 +58,17 @@ def create_ticket(
             detail="Development test user is missing or inactive"
         )
 
+    # find initial ticket status
+    status = db.query(Status).filter_by(
+        status_name="new"
+    ).first()
+
+    if status is None:
+        raise HTTPException(
+            status_code=500,
+            detail="Initial ticket status not found"
+        )
+
     # save ticket before classification
     ticket = Ticket(
         title=ticket_data.title,
@@ -67,8 +78,8 @@ def create_ticket(
         work_continuity=ticket_data.work_continuity,
         alternative_available=ticket_data.alternative_available,
         safety_risk=ticket_data.safety_risk,
-        requester_id=requester.id,
-        status="new",
+        created_by=requester.user_id,
+        status_id=status.status_id,
         classification_status="pending"
     )
 
@@ -76,7 +87,7 @@ def create_ticket(
     db.commit()
     db.refresh(ticket)
 
-    ticket_id = ticket.id
+    ticket_id = ticket.ticket_id
 
     # automatically process ticket
     try:
@@ -88,9 +99,19 @@ def create_ticket(
             ticket.safety_risk
         )
 
+        # find calculated priority in database
+        priority_record = db.query(Priority).filter_by(
+            priority_name=priority,
+            is_active=True
+        ).first()
+
+        if priority_record is None:
+            raise ValueError("Calculated priority not found or inactive")
+
         ticket.impact = impact
         ticket.urgency = urgency
-        ticket.priority = priority
+        ticket.priority_id = priority_record.priority_id
+        ticket.initial_priority_id = priority_record.priority_id
 
         # save priority results
         db.commit()
@@ -110,26 +131,38 @@ def create_ticket(
             reliable
         )
 
-        # check classification reliability
-        if reliable:
-            category = db.query(Category).filter_by(
-                name=predicted_category
-            ).first()
-            
-            if category is None:
-                raise ValueError("Predicted category not found")
+        # find predicted category in database
+        category = db.query(Category).filter_by(
+            category_name=predicted_category
+        ).first()
+
+        # save original classification results
+        ticket.classification_score = score
+        ticket.predicted_category_id = (
+            category.category_id if category else None
+        )
+
+        # check if classification reliable and available
+        if (
+            reliable
+            and category is not None
+            and category.is_active
+            and category.group is not None
+            and category.group.is_active
+        ):
             # assign category and specialist group
-            ticket.category_id = category.id
-            ticket.assigned_group_id = category.group_id
+            ticket.category_id = category.category_id
+            ticket.group_id = category.default_group_id
             ticket.classification_status = "completed"
             ticket.classification_method = "ml"
 
         else:
-            # leave unreliable classifications for manual review
+            # if unreliable or unavailable, leave for manual review
             ticket.category_id = None
-            ticket.assigned_group_id = None
+            ticket.group_id = None
             ticket.classification_status = "manual_review"
             ticket.classification_method = None
+
 
         # save results
         db.commit()
@@ -152,7 +185,7 @@ def create_ticket(
 # prepare ticket response
 def ticket_response(ticket: Ticket):
     return {
-        "id": ticket.id,
+        "id": ticket.ticket_id,
         "title": ticket.title,
         "description": ticket.description,
         "location": ticket.location,
@@ -160,21 +193,23 @@ def ticket_response(ticket: Ticket):
         "work_continuity": ticket.work_continuity,
         "alternative_available": ticket.alternative_available,
         "safety_risk": ticket.safety_risk,
-        "status": ticket.status,
+        "status": ticket.status.status_name,
         "classification_status": ticket.classification_status,
         "category_id": ticket.category_id,
-        "assigned_group_id": ticket.assigned_group_id,
-        "category_name": ticket.category.name if ticket.category else None,
+        "assigned_group_id": ticket.group_id,
+        "category_name": ticket.category.category_name if ticket.category else None,
         "assigned_group_name": (
-            ticket.assigned_group.name if ticket.assigned_group else None
+            ticket.assigned_group.group_name if ticket.assigned_group else None
         ),
         "impact": ticket.impact,
         "urgency": ticket.urgency,
-        "priority": ticket.priority
+        "priority": (
+            ticket.priority.priority_name if ticket.priority else None
+        )
     }
 
 
 @app.get("/tickets", response_model=list[TicketResponse])
 def list_tickets(db: Session = Depends(get_db)):
-    tickets = db.query(Ticket).order_by(Ticket.id.desc()).all()
+    tickets = db.query(Ticket).order_by(Ticket.ticket_id.desc()).all()
     return [ticket_response(ticket) for ticket in tickets]
