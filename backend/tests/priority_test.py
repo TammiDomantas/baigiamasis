@@ -1,5 +1,10 @@
-import csv
+import sys
 from pathlib import Path
+
+# make backend modules available to this script
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+import csv
 from priority import calculate_priority
 
 
@@ -128,7 +133,8 @@ for case in test_cases:
     })
 
 # export results to CSV
-output_path = Path(__file__).resolve().parent / "priority_test_results.csv"
+output_path = Path(__file__).resolve().parent / "results" / "priority_test_results.csv"
+output_path.parent.mkdir(parents=True, exist_ok=True)
 
 with open(output_path, "w", newline="", encoding="utf-8") as file:
     writer = csv.DictWriter(file, fieldnames=results[0].keys())
