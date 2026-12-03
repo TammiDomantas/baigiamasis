@@ -6,136 +6,229 @@
 </head>
 <body>
 
-    <h1>Create a ticket</h1>
+    <div id="loginSection">
+        <h1>Login</h1>
 
-    <form id="ticketForm">
+        <form id="loginForm">
+            <p><label for="email">Email:</label></p>
+            <input id="email" type="email" required>
 
-        <p><label for="title">Title:</label></p>
-        <input id="title" type="text"
-               required minlength="3" maxlength="255">
+            <p><label for="password">Password:</label></p>
+            <input id="password" type="password" required>
 
-        <p><label for="description">Description:</label></p>
-        <textarea id="description" rows="5" cols="50"
-                  required minlength="10"></textarea>
+            <p>
+                <button type="submit">Login</button>
+            </p>
+        </form>
 
-        <p><label for="location">Problem location:</label></p>
-        <input id="location" type="text"
-               required maxlength="255"
-               placeholder="Building, department, room">
+        <p id="loginResult"></p>
+    </div>
 
-        <p><label for="affected_scope">
-            How many employees are affected?
-        </label></p>
 
-        <select id="affected_scope" required>
-            <option value="">Select an option</option>
-            <option value="individual">One employee</option>
-            <option value="multiple">Multiple employees</option>
-            <option value="department">Entire department</option>
-            <option value="organization">
-                Large part of the organization
-            </option>
-        </select>
 
-        <p><label for="work_continuity">
-            Can employees continue working?
-        </label></p>
+    <div id="ticketSection" hidden>
+        <button id="logoutButton" type="button">Logout</button>
 
-        <select id="work_continuity" required>
-            <option value="">Select an option</option>
-            <option value="full">Yes</option>
-            <option value="partial">Partially</option>
-            <option value="none">No</option>
-        </select>
+        <h1>Create a ticket</h1>
 
-        <p><label for="alternative_available">
-            Is alternative equipment available?
-        </label></p>
+        <form id="ticketForm">
 
-        <select id="alternative_available" required>
-            <option value="">Select an option</option>
-            <option value="yes">Yes</option>
-            <option value="no">No</option>
-            <option value="not_applicable">Not applicable</option>
-        </select>
+            <p><label for="title">Title:</label></p>
+            <input id="title" type="text"
+                required minlength="3" maxlength="255">
 
-        <p><label for="safety_risk">
-            Does the problem pose a direct risk to human safety?
-        </label></p>
+            <p><label for="description">Description:</label></p>
+            <textarea id="description" rows="5" cols="50"
+                    required minlength="10"></textarea>
 
-        <select id="safety_risk" required>
-            <option value="">Select an option</option>
-            <option value="true">Yes</option>
-            <option value="false">No</option>
-        </select>
+            <p><label for="location">Problem location:</label></p>
+            <input id="location" type="text"
+                required maxlength="255"
+                placeholder="Building, department, room">
 
-        <p>
-            <button type="submit" id="submitButton">
-                Submit ticket
-            </button>
-        </p>
+            <p><label for="affected_scope">
+                How many employees are affected?
+            </label></p>
 
-    </form>
+            <select id="affected_scope" required>
+                <option value="">Select an option</option>
+                <option value="individual">One employee</option>
+                <option value="multiple">Multiple employees</option>
+                <option value="department">Entire department</option>
+                <option value="organization">
+                    Large part of the organization
+                </option>
+            </select>
 
-    <h2>Result</h2>
-    <pre id="result"></pre>
+            <p><label for="work_continuity">
+                Can employees continue working?
+            </label></p>
 
-    <script>
-        document.getElementById("ticketForm").onsubmit = async (event) => {
+            <select id="work_continuity" required>
+                <option value="">Select an option</option>
+                <option value="full">Yes</option>
+                <option value="partial">Partially</option>
+                <option value="none">No</option>
+            </select>
+
+            <p><label for="alternative_available">
+                Is alternative equipment available?
+            </label></p>
+
+            <select id="alternative_available" required>
+                <option value="">Select an option</option>
+                <option value="yes">Yes</option>
+                <option value="no">No</option>
+                <option value="not_applicable">Not applicable</option>
+            </select>
+
+            <p><label for="safety_risk">
+                Does the problem pose a direct risk to human safety?
+            </label></p>
+
+            <select id="safety_risk" required>
+                <option value="">Select an option</option>
+                <option value="true">Yes</option>
+                <option value="false">No</option>
+            </select>
+
+            <p>
+                <button type="submit" id="submitButton">
+                    Submit ticket
+                </button>
+            </p>
+
+        </form>
+
+        <h2>Result</h2>
+        <pre id="result"></pre>
+
+    </div>
+
+        <script>
+        // authentication sections
+        const loginSection = document.getElementById("loginSection");
+        const ticketSection = document.getElementById("ticketSection");
+        const loginResult = document.getElementById("loginResult");
+
+        // update interface based on auth state
+        function updateAuthUI() {
+            const token = sessionStorage.getItem("access_token");
+
+            loginSection.hidden = Boolean(token);
+            ticketSection.hidden = !token;
+        }
+
+        // remove auth token
+        function logout() {
+            sessionStorage.removeItem("access_token");
+            document.getElementById("ticketForm").reset();
+            document.getElementById("result").textContent = "";
+            document.getElementById("loginForm").reset();
+            loginResult.textContent = "";
+            updateAuthUI();
+        }
+
+        // handle login
+        document.getElementById("loginForm").onsubmit = async (event) => {
             event.preventDefault();
-
-            const result = document.getElementById("result");
-            const submitButton = document.getElementById("submitButton");
-
-            submitButton.disabled = true;
-            result.textContent = "Submitting ticket...";
-
+            loginResult.textContent = "Logging in...";
             try {
-                const response = await fetch("/tickets", {
+                const response = await fetch("/login", {
                     method: "POST",
                     headers: {
                         "Content-Type": "application/json"
                     },
                     body: JSON.stringify({
-                        title: document.getElementById("title").value,
-                        description: document.getElementById("description").value,
-                        location: document.getElementById("location").value,
-                        affected_scope: document.getElementById("affected_scope").value,
-                        work_continuity: document.getElementById("work_continuity").value,
-                        alternative_available: document.getElementById("alternative_available").value,
-                        safety_risk: document.getElementById("safety_risk").value === "true"
+                        email: document.getElementById("email").value,
+                        password: document.getElementById("password").value
                     })
                 });
-
-                const ticket = await response.json();
-
+                const data = await response.json();
                 if (!response.ok) {
-                    result.textContent = JSON.stringify(ticket, null, 2);
+                    loginResult.textContent = data.detail || "Login failed";
                     return;
                 }
 
-                result.textContent = [
-                    `Ticket ID: ${ticket.id}`,
-                    `Location: ${ticket.location}`,
-                    `Category: ${ticket.category_name ?? "Unassigned"}`,
-                    `Specialist group: ${ticket.assigned_group_name ?? "Unassigned"}`,
-                    `Affected employees: ${ticket.affected_scope}`,
-                    `Work continuity: ${ticket.work_continuity}`,
-                    `Alternative equipment: ${ticket.alternative_available}`,
-                    `Safety risk: ${ticket.safety_risk ? "Yes" : "No"}`,
-                    `Impact: ${ticket.impact ?? "Undetermined"}`,
-                    `Urgency: ${ticket.urgency ?? "Undetermined"}`,
-                    `Priority: ${ticket.priority ?? "Undetermined"}`,
-                    `Status: ${ticket.status}`,
-                    `Classification: ${ticket.classification_status}`
-                ].join("\n");
+                // store auth token
+                sessionStorage.setItem("access_token", data.access_token);
+
+                document.getElementById("loginForm").reset();
+                loginResult.textContent = "";
+
+                updateAuthUI();
 
             } catch (error) {
-                result.textContent = "Failed to submit ticket: " + error.message;
-            } finally {
-                submitButton.disabled = false;
+                loginResult.textContent = "Login failed: " + error.message;
             }
         };
-    </script>
+
+        // handle logout
+        document.getElementById("logoutButton").onclick = logout;
+
+        // check authentication when page loads
+        updateAuthUI();
+            document.getElementById("ticketForm").onsubmit = async (event) => {
+                event.preventDefault();
+                const result = document.getElementById("result");
+                const submitButton = document.getElementById("submitButton");
+                submitButton.disabled = true;
+                result.textContent = "Submitting ticket...";
+
+                try {
+                const response = await fetch("/tickets", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Authorization": "Bearer " + sessionStorage.getItem("access_token")
+                    },
+                        body: JSON.stringify({
+                            title: document.getElementById("title").value,
+                            description: document.getElementById("description").value,
+                            location: document.getElementById("location").value,
+                            affected_scope: document.getElementById("affected_scope").value,
+                            work_continuity: document.getElementById("work_continuity").value,
+                            alternative_available: document.getElementById("alternative_available").value,
+                            safety_risk: document.getElementById("safety_risk").value === "true"
+                        })
+                    });
+
+                    // handle expired or invalid auth token
+                    if (response.status === 401) {
+                        logout();
+                        loginResult.textContent = "Session expired. Please log in again.";
+                        return;
+                    }
+                    const ticket = await response.json();
+
+                    if (!response.ok) {
+                        result.textContent = JSON.stringify(ticket, null, 2);
+                        return;
+                    }
+
+                    result.textContent = [
+                        `Ticket ID: ${ticket.id}`,
+                        `Location: ${ticket.location}`,
+                        `Category: ${ticket.category_name ?? "Unassigned"}`,
+                        `Specialist group: ${ticket.assigned_group_name ?? "Unassigned"}`,
+                        `Affected employees: ${ticket.affected_scope}`,
+                        `Work continuity: ${ticket.work_continuity}`,
+                        `Alternative equipment: ${ticket.alternative_available}`,
+                        `Safety risk: ${ticket.safety_risk ? "Yes" : "No"}`,
+                        `Impact: ${ticket.impact ?? "Undetermined"}`,
+                        `Urgency: ${ticket.urgency ?? "Undetermined"}`,
+                        `Priority: ${ticket.priority ?? "Undetermined"}`,
+                        `Status: ${ticket.status}`,
+                        `Classification: ${ticket.classification_status}`
+                    ].join("\n");
+
+                } catch (error) {
+                    result.textContent = "Failed to submit ticket: " + error.message;
+                } finally {
+                    submitButton.disabled = false;
+                }
+            };
+        </script>
 </body>
+
 </html>

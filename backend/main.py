@@ -2,17 +2,19 @@ from fastapi import FastAPI, Depends, HTTPException
 from sqlalchemy.orm import Session
 from database import SessionLocal
 from models import Ticket, User, Category, Priority, Status
-from schemas import TicketCreate, TicketResponse
+from schemas import TicketCreate, TicketResponse, LoginRequest, TokenResponse
 from classifier import classify_ticket
 from priority import calculate_priority
 from fastapi.responses import FileResponse
 from pathlib import Path
+from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
+from auth import verify_password, create_access_token, decode_access_token
 import logging
 
 app = FastAPI(title="Helpdesk API")
 
 logger = logging.getLogger(__name__)
-
+security = HTTPBearer(auto_error=False)
 
 @app.get("/app")
 def frontend():
@@ -27,6 +29,38 @@ def get_db():
     finally:
         db.close()
 
+# retrieve authenticated user
+def get_current_user(
+    credentials: HTTPAuthorizationCredentials = Depends(security),
+    db: Session = Depends(get_db)
+):
+    if credentials is None:
+        raise HTTPException(
+            status_code=401,
+            detail="Authentication required",
+            headers={"WWW-Authenticate": "Bearer"}
+        )
+
+    # validate token and retrieve user ID
+    user_id = decode_access_token(credentials.credentials)
+    user = db.query(User).filter_by(
+        user_id=user_id,
+        is_active=True
+    ).first()
+
+    if user is None:
+        raise HTTPException(
+            status_code=401,
+            detail="User not found or inactive"
+        )
+
+    if user.role.role_name != "user":
+        raise HTTPException(
+            status_code=403,
+            detail="Access denied"
+        )
+
+    return user
 
 @app.get("/")
 def home():
@@ -37,27 +71,50 @@ def home():
 def health():
     return {"status": "ok"}
 
+@app.post("/login", response_model=TokenResponse)
+def login(
+    login_data: LoginRequest,
+    db: Session = Depends(get_db)
+):
+    # find user by email
+    user = db.query(User).filter_by(
+        email=login_data.email.strip().lower(),
+        is_active=True
+    ).first()
+
+    # verify credentials
+    if user is None or not verify_password(
+        login_data.password,
+        user.password_hash
+    ):
+        raise HTTPException(
+            status_code=401,
+            detail="Invalid email or password"
+        )
+
+    if user.role.role_name != "user":
+        raise HTTPException(
+            status_code=403,
+            detail="Access denied"
+        )
+
+    # generate auth token
+    return {
+        "access_token": create_access_token(user.user_id),
+        "token_type": "bearer"
+    }
 
 @app.post(
     "/tickets",
     response_model=TicketResponse,
     status_code=201
 )
+
 def create_ticket(
     ticket_data: TicketCreate,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    requester: User = Depends(get_current_user)
 ):
-    requester = db.query(User).filter_by(
-        email="test@example.com",
-        is_active=True
-    ).first()
-
-    if requester is None:
-        raise HTTPException(
-            status_code=500,
-            detail="Development test user is missing or inactive"
-        )
-
     # find initial ticket status
     status = db.query(Status).filter_by(
         status_name="new"
@@ -210,6 +267,13 @@ def ticket_response(ticket: Ticket):
 
 
 @app.get("/tickets", response_model=list[TicketResponse])
-def list_tickets(db: Session = Depends(get_db)):
-    tickets = db.query(Ticket).order_by(Ticket.ticket_id.desc()).all()
+def list_tickets(
+    db: Session = Depends(get_db),
+    requester: User = Depends(get_current_user)
+):
+    # retrieve only tickets created by authenticated user
+    tickets = db.query(Ticket).filter_by(
+        created_by=requester.user_id
+    ).order_by(Ticket.ticket_id.desc()).all()
+    
     return [ticket_response(ticket) for ticket in tickets]

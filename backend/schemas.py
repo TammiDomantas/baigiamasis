@@ -42,3 +42,12 @@ class TicketResponse(BaseModel):
     assigned_group_name: str | None = None
 
     model_config = {"from_attributes": True}
+
+class LoginRequest(BaseModel):
+    email: str
+    password: str
+
+
+class TokenResponse(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
