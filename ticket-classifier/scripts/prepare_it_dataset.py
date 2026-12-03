@@ -1,5 +1,10 @@
-import pandas as pd
 from pathlib import Path
+import os
+
+# Resolve data and output paths relative to the classifier project.
+os.chdir(Path(__file__).resolve().parents[1])
+
+import pandas as pd
 
 # Select relevant IT categories
 selected_categories = [
@@ -28,7 +33,7 @@ excluded_templates = [
 ]
 
 # Create output directory
-output_dir = Path("it_ticket_triage/cleaned")
+output_dir = Path("datasets/it_ticket_triage/cleaned")
 output_dir.mkdir(parents=True, exist_ok=True)
 
 # Store cleaned datasets
@@ -38,7 +43,7 @@ cleaned_splits = {}
 for split in ["train", "validation", "test"]:
 
     df = pd.read_parquet(
-        f"it_ticket_triage/{split}.parquet"
+        f"datasets/it_ticket_triage/{split}.parquet"
     )
 
     original_count = len(df)

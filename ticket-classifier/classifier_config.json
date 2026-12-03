@@ -1,5 +1,0 @@
-{
-    "model": "ticket_classifier_v2.joblib",
-    "score_method": "max_decision_function",
-    "threshold": 0.2
-}

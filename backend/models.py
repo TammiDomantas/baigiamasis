@@ -64,7 +64,7 @@ class Category(Base):
 class Ticket(Base):
     __tablename__ = "tickets"
 
-    # Allowed field values
+    # allowed field values
     __table_args__ = (
         CheckConstraint(
             "affected_scope IN ('individual', 'multiple', 'department', 'organization')",

@@ -1,9 +1,15 @@
+from pathlib import Path
+import os
+
+# Resolve data and output paths relative to the classifier project.
+os.chdir(Path(__file__).resolve().parents[1])
+
 import pandas as pd
 
 # Load dataset splits
-train = pd.read_parquet("it_ticket_triage/train.parquet")
-validation = pd.read_parquet("it_ticket_triage/validation.parquet")
-test = pd.read_parquet("it_ticket_triage/test.parquet")
+train = pd.read_parquet("datasets/it_ticket_triage/train.parquet")
+validation = pd.read_parquet("datasets/it_ticket_triage/validation.parquet")
+test = pd.read_parquet("datasets/it_ticket_triage/test.parquet")
 
 # Combine datasets for inspection
 df = pd.concat([train, validation, test], ignore_index=True)

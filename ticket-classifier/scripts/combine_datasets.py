@@ -1,15 +1,20 @@
-import pandas as pd
 from pathlib import Path
+import os
+
+# Resolve data and output paths relative to the classifier project.
+os.chdir(Path(__file__).resolve().parents[1])
+
+import pandas as pd
 
 # Existing dataset splits
 existing_files = {
-    "train": "five_category_train_split.csv",
-    "validation": "five_category_validation.csv",
-    "test": "five_category_test.csv"
+    "train": "datasets/original/five_category_train_split.csv",
+    "validation": "datasets/original/five_category_validation.csv",
+    "test": "datasets/original/five_category_test.csv"
 }
 
 # Create output directory
-output_dir = Path("combined_dataset")
+output_dir = Path("datasets/combined_dataset")
 output_dir.mkdir(parents=True, exist_ok=True)
 
 # Store combined datasets
@@ -34,7 +39,7 @@ for split, filename in existing_files.items():
 
     # Load new IT dataset
     it = pd.read_csv(
-        f"it_ticket_triage/cleaned/it_{split}.csv"
+        f"datasets/it_ticket_triage/cleaned/it_{split}.csv"
     )
 
     # Combine both datasets

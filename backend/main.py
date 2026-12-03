@@ -115,10 +115,9 @@ def create_ticket(
             category = db.query(Category).filter_by(
                 name=predicted_category
             ).first()
-
+            
             if category is None:
                 raise ValueError("Predicted category not found")
-
             # assign category and specialist group
             ticket.category_id = category.id
             ticket.assigned_group_id = category.group_id
@@ -126,7 +125,6 @@ def create_ticket(
             ticket.classification_method = "ml"
 
         else:
-
             # leave unreliable classifications for manual review
             ticket.category_id = None
             ticket.assigned_group_id = None

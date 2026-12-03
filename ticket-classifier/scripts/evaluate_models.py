@@ -1,3 +1,9 @@
+from pathlib import Path
+import os
+
+# Resolve data and output paths relative to the classifier project.
+os.chdir(Path(__file__).resolve().parents[1])
+
 import pandas as pd
 import joblib
 import numpy as np
@@ -13,21 +19,21 @@ from sklearn.metrics import (
 import matplotlib.pyplot as plt
 
 # Load reliability configuration
-with open("classifier_config.json", "r") as file:
+with open("models/classifier_config.json", "r") as file:
     config = json.load(file)
 
 threshold = config["threshold"]
 
 # Load trained classification model
-model = joblib.load(config["model"])
+model = joblib.load(Path("models") / config["model"])
 
 print("Model:", config["model"])
 print("Reliability threshold:", threshold)
 
 # Define testing datasets
 datasets = {
-    "Dataset test": "combined_dataset/five_category_test.csv",
-    "Additional test": "manual_test.csv"
+    "Dataset test": "datasets/combined_dataset/five_category_test.csv",
+    "Additional test": "datasets/manual_test.csv"
 }
 
 # Evaluate both testing datasets
@@ -94,7 +100,7 @@ for name, filename in datasets.items():
     plt.tight_layout()
 
     plt.savefig(
-        name.lower().replace(" ", "_")
+        "results/" + name.lower().replace(" ", "_")
         + "_confusion_matrix.png",
         dpi=150,
         bbox_inches="tight"
@@ -197,7 +203,7 @@ for name, filename in datasets.items():
 
     # Save testing results
     output_file = (
-        name.lower().replace(" ", "_")
+        "results/" + name.lower().replace(" ", "_")
         + "_results.csv"
     )
 

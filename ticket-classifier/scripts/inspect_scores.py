@@ -1,12 +1,18 @@
+from pathlib import Path
+import os
+
+# Resolve data and output paths relative to the classifier project.
+os.chdir(Path(__file__).resolve().parents[1])
+
 import pandas as pd
 import joblib
 import numpy as np
 
 # Load trained classification model
-model = joblib.load("ticket_classifier_v2.joblib")
+model = joblib.load("models/ticket_classifier_v2.joblib")
 
 # Load additional validation dataset
-validation = pd.read_csv("manual_validation.csv")
+validation = pd.read_csv("datasets/manual_validation.csv")
 
 X = validation["text"].fillna("")
 y = validation["target_category"]
@@ -66,7 +72,7 @@ print(unknown["decision_score"].describe())
 
 # Save results for further analysis
 results.to_csv(
-    "validation_decision_scores.csv",
+    "results/validation_decision_scores.csv",
     index=False
 )
 

@@ -1,3 +1,9 @@
+from pathlib import Path
+import os
+
+# Resolve data and output paths relative to the classifier project.
+os.chdir(Path(__file__).resolve().parents[1])
+
 import pandas as pd
 import joblib
 
@@ -15,8 +21,8 @@ from sklearn.metrics import (
 import matplotlib.pyplot as plt
 
 # Load datasets
-train = pd.read_csv("combined_dataset/five_category_train.csv")
-validation = pd.read_csv("combined_dataset/five_category_validation.csv")
+train = pd.read_csv("datasets/combined_dataset/five_category_train.csv")
+validation = pd.read_csv("datasets/combined_dataset/five_category_validation.csv")
 
 print("Training columns:", train.columns.tolist())
 print("Validation columns:", validation.columns.tolist())
@@ -100,7 +106,7 @@ for name, classifier in models.items():
     plt.title(f"{name} - Validation Confusion Matrix")
     plt.tight_layout()
     plt.savefig(
-        name.lower().replace(" ", "_")
+        "results/" + name.lower().replace(" ", "_")
         + "_validation_confusion_matrix.png",
         dpi=150,
         bbox_inches="tight"
@@ -116,7 +122,7 @@ best_name = max(
 best_model = results[best_name]["model"]
 
 # Save the selected model
-joblib.dump(best_model, "ticket_classifier_v2.joblib")
+joblib.dump(best_model, "models/ticket_classifier_v2.joblib")
 
 print("\n===== FINAL VALIDATION RESULTS =====")
 

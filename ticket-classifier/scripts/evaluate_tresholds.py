@@ -1,9 +1,15 @@
+from pathlib import Path
+import os
+
+# Resolve data and output paths relative to the classifier project.
+os.chdir(Path(__file__).resolve().parents[1])
+
 import pandas as pd
 import numpy as np
 import json
 
 # Load validation decision scores
-df = pd.read_csv("validation_decision_scores.csv")
+df = pd.read_csv("results/validation_decision_scores.csv")
 
 # Identify supported and unsupported requests
 known = df["expected_category"] != "unknown"
@@ -73,7 +79,7 @@ print(results_df.round(4).to_string(index=False))
 
 # Save evaluation results
 results_df.to_csv(
-    "threshold_evaluation.csv",
+    "results/threshold_evaluation.csv",
     index=False
 )
 
@@ -105,7 +111,7 @@ config = {
     "threshold": threshold
 }
 
-with open("classifier_config.json", "w") as file:
+with open("models/classifier_config.json", "w") as file:
     json.dump(config, file, indent=4)
 
 print("\nSaved as threshold_evaluation.csv")

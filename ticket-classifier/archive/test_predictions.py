@@ -1,6 +1,12 @@
+from pathlib import Path
+import os
+
+# Resolve data and output paths relative to the classifier project.
+os.chdir(Path(__file__).resolve().parents[1])
+
 import joblib
 
-model = joblib.load("ticket_classifier.joblib")
+model = joblib.load("archive/ticket_classifier.joblib")
 
 tickets = [
     "My computer keeps restarting and I cannot open any programs.",

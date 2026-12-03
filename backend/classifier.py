@@ -5,13 +5,14 @@ import numpy as np
 
 # file paths
 BASE_DIR = Path(__file__).resolve().parent
-CONFIG_PATH = BASE_DIR / "classifier_config.json"
+MODEL_DIR = BASE_DIR.parent / "ticket-classifier" / "models"
+CONFIG_PATH = MODEL_DIR / "classifier_config.json"
 
 # load classifier config
 with open(CONFIG_PATH, "r") as file:
     config = json.load(file)
 
-MODEL_PATH = BASE_DIR / config["model"]
+MODEL_PATH = MODEL_DIR / config["model"]
 THRESHOLD = float(config["threshold"])
 
 # load trained classification model
@@ -19,7 +20,6 @@ model = joblib.load(MODEL_PATH)
 
 
 def classify_ticket(title: str, description: str) -> tuple[str, float, bool]:
-
     # combine ticket title and description
     text = f"{title}. {description}"
     # predict ticket category

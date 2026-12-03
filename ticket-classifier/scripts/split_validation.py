@@ -1,9 +1,15 @@
+from pathlib import Path
+import os
+
+# Resolve data and output paths relative to the classifier project.
+os.chdir(Path(__file__).resolve().parents[1])
+
 import pandas as pd
 from sklearn.model_selection import StratifiedGroupKFold
 
 # Load datasets
-train = pd.read_csv("five_category_train.csv")
-test = pd.read_csv("five_category_test.csv")
+train = pd.read_csv("datasets/original/five_category_train.csv")
+test = pd.read_csv("datasets/original/five_category_test.csv")
 
 # Split into training and validation
 splitter = StratifiedGroupKFold(
@@ -35,12 +41,12 @@ assert not validation_groups.intersection(test_groups)
 
 # Save new datasets
 new_train.to_csv(
-    "five_category_train_split.csv",
+    "datasets/original/five_category_train_split.csv",
     index=False
 )
 
 validation.to_csv(
-    "five_category_validation.csv",
+    "datasets/original/five_category_validation.csv",
     index=False
 )
 
