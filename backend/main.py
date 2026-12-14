@@ -1,8 +1,6 @@
 from fastapi import FastAPI, Depends, HTTPException
 from sqlalchemy.orm import Session
 from database import SessionLocal
-from models import Ticket, User, Category, Priority, Status
-from schemas import TicketCreate, TicketResponse, LoginRequest, TokenResponse
 from classifier import classify_ticket
 from priority import calculate_priority
 from fastapi.responses import FileResponse
@@ -10,6 +8,18 @@ from pathlib import Path
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from auth import verify_password, create_access_token, decode_access_token
 import logging
+from schemas import (
+    TicketCreate,
+    TicketResponse,
+    LoginRequest,
+    TokenResponse,
+    UserResponse
+)
+from models import (
+    Ticket, User, Category, Priority, Status,
+    SpecialistGroup, GroupMembership
+)
+
 
 app = FastAPI(title="Helpdesk API")
 
@@ -54,12 +64,23 @@ def get_current_user(
             detail="User not found or inactive"
         )
 
-    if user.role.role_name != "user":
+    if user.role.role_name not in ("user", "specialist", "admin"):
         raise HTTPException(
             status_code=403,
             detail="Access denied"
         )
 
+    return user
+
+# restrict access to employee accounts
+def require_employee(
+    user: User = Depends(get_current_user)
+):
+    if user.role.role_name != "user":
+        raise HTTPException(
+            status_code=403,
+            detail="Employee access required"
+        )
     return user
 
 @app.get("/")
@@ -92,7 +113,7 @@ def login(
             detail="Invalid email or password"
         )
 
-    if user.role.role_name != "user":
+    if user.role.role_name not in ("user", "specialist", "admin"):
         raise HTTPException(
             status_code=403,
             detail="Access denied"
@@ -104,6 +125,18 @@ def login(
         "token_type": "bearer"
     }
 
+# return information about authenticated user
+@app.get("/me", response_model=UserResponse)
+def get_me(
+    user: User = Depends(get_current_user)
+):
+    return {
+        "user_id": user.user_id,
+        "email": user.email,
+        "full_name": user.full_name,
+        "role": user.role.role_name
+    }
+
 @app.post(
     "/tickets",
     response_model=TicketResponse,
@@ -113,7 +146,7 @@ def login(
 def create_ticket(
     ticket_data: TicketCreate,
     db: Session = Depends(get_db),
-    requester: User = Depends(get_current_user)
+    requester: User = Depends(require_employee)
 ):
     # find initial ticket status
     status = db.query(Status).filter_by(
@@ -269,11 +302,42 @@ def ticket_response(ticket: Ticket):
 @app.get("/tickets", response_model=list[TicketResponse])
 def list_tickets(
     db: Session = Depends(get_db),
-    requester: User = Depends(get_current_user)
+    user: User = Depends(get_current_user)
 ):
-    # retrieve only tickets created by authenticated user
-    tickets = db.query(Ticket).filter_by(
-        created_by=requester.user_id
-    ).order_by(Ticket.ticket_id.desc()).all()
+    role = user.role.role_name
+    query = db.query(Ticket)
+
+    # employees can only view their own tickets
+    if role == "user":
+        query = query.filter(
+            Ticket.created_by == user.user_id
+        )
+
+    # specialists can only view tickets from their active groups
+    elif role == "specialist":
+        group_ids = (
+            db.query(GroupMembership.group_id)
+            .join(SpecialistGroup)
+            .filter(
+                GroupMembership.user_id == user.user_id,
+                SpecialistGroup.is_active == True
+            )
+        )
+        query = query.filter(
+            Ticket.group_id.in_(group_ids)
+        )
+
+    # administrators can view all tickets
+    elif role == "admin":
+        pass
+    else:
+        raise HTTPException(
+            status_code=403,
+            detail="Access denied"
+        )
     
+    tickets = query.order_by(
+        Ticket.ticket_id.desc()
+    ).all()
+
     return [ticket_response(ticket) for ticket in tickets]
