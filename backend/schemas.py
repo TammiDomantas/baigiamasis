@@ -58,3 +58,10 @@ class UserResponse(BaseModel):
     email: str
     full_name: str
     role: str
+
+class CategoryResponse(BaseModel):
+    category_id: int
+    category_name: str
+    description: str | None
+    default_group_id: int
+    default_group_name: str

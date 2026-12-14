@@ -14,11 +14,12 @@ from schemas import (
     LoginRequest,
     TokenResponse,
     UserResponse,
-    TicketClassificationUpdate
+    TicketClassificationUpdate,
+    CategoryResponse
 )
 from models import (
     Ticket, User, Category, Priority, Status,
-    SpecialistGroup, GroupMembership
+    SpecialistGroup, GroupMembership, TicketHistory
 )
 
 
@@ -151,6 +152,32 @@ def get_specific_ticket(
         )
 
     return ticket
+
+# record ticket changes
+def record_ticket_history(
+    db: Session,
+    ticket_id: int,
+    change_type: str,
+    old_value: str | None,
+    new_value: str | None,
+    changed_by: int | None = None,
+    change_source: str = "system"
+):
+    # avoid recording unchanged values
+    if old_value == new_value:
+        return
+
+    history = TicketHistory(
+        ticket_id=ticket_id,
+        changed_by=changed_by,
+        change_source=change_source,
+        change_type=change_type,
+        old_value=old_value,
+        new_value=new_value
+    )
+
+    db.add(history)
+
 
 @app.get("/")
 def home():
@@ -408,10 +435,10 @@ def update_ticket_classification(
     ticket = get_specific_ticket(ticket_id, db, user)
 
     # check if ticket requires manual classification
-    if ticket.classification_status != "manual_review":
+    if ticket.classification_status not in ("manual_review", "completed"):
         raise HTTPException(
             status_code=409,
-            detail="Ticket does not require manual classification"
+            detail="Ticket is not available for manual classification"
         )
 
     # find selected active category
@@ -433,14 +460,124 @@ def update_ticket_classification(
             detail="Specialist group unavailable"
         )
 
+    # check if selected category is already assigned
+    if (
+        ticket.classification_status == "completed"
+        and ticket.category_id == category.category_id
+    ):
+        return ticket_response(ticket)
+
+    # store previous classification values
+    old_category = (
+        ticket.category.category_name if ticket.category else None
+    )
+
+    old_group = (
+        ticket.assigned_group.group_name
+        if ticket.assigned_group else None
+    )
+
+    old_method = ticket.classification_method
+    old_classification_status = ticket.classification_status
+
+    old_specialist = (
+        str(ticket.assigned_specialist_id)
+        if ticket.assigned_specialist_id is not None else None
+    )
+
+    # remove assigned specialist if responsible group changes
+    if ticket.group_id != category.default_group_id:
+        ticket.assigned_specialist_id = None
+
     # manually assign category and specialist group
     ticket.category_id = category.category_id
     ticket.group_id = category.default_group_id
     ticket.classification_status = "completed"
     ticket.classification_method = "manual"
 
+    # record category change
+    record_ticket_history(
+        db, ticket.ticket_id,
+        "category",
+        old_category,
+        category.category_name,
+        user.user_id,
+        "user"
+    )
+
+    # record specialist group change
+    record_ticket_history(
+        db, ticket.ticket_id,
+        "group",
+        old_group,
+        category.group.group_name,
+        user.user_id,
+        "user"
+    )
+
+    # record classification method change
+    record_ticket_history(
+        db, ticket.ticket_id,
+        "classification_method",
+        old_method,
+        ticket.classification_method,
+        user.user_id,
+        "user"
+    )
+
+    # record classification status change
+    record_ticket_history(
+        db, ticket.ticket_id,
+        "classification_status",
+        old_classification_status,
+        ticket.classification_status,
+        user.user_id,
+        "user"
+    )
+
+    # record specialist assignment change
+    record_ticket_history(
+        db, ticket.ticket_id,
+        "assigned_specialist",
+        old_specialist,
+        str(ticket.assigned_specialist_id)
+        if ticket.assigned_specialist_id is not None else None,
+        user.user_id,
+        "user"
+    )
+
     # save classification results
     db.commit()
     db.refresh(ticket)
 
     return ticket_response(ticket)
+
+# retrieve available categories
+@app.get("/categories", response_model=list[CategoryResponse])
+def list_categories(
+    db: Session = Depends(get_db),
+    user: User = Depends(require_admin)
+):
+    # retrieve active categories with active specialist groups
+    categories = (
+        db.query(Category)
+        .join(Category.group)
+        .filter(
+            Category.is_active == True,
+            SpecialistGroup.is_active == True
+        )
+        .order_by(Category.category_name)
+        .all()
+    )
+
+    # prepare category response
+    return [
+        {
+            "category_id": category.category_id,
+            "category_name": category.category_name,
+            "description": category.description,
+            "default_group_id": category.default_group_id,
+            "default_group_name": category.group.group_name
+        }
+        for category in categories
+    ]
