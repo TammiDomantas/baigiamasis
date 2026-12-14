@@ -21,6 +21,8 @@ class TicketCreate(BaseModel):
 
     safety_risk: bool = Field(strict=True)
 
+class TicketClassificationUpdate(BaseModel):
+    category_id: int = Field(gt=0)
 
 class TicketResponse(BaseModel):
     id: int

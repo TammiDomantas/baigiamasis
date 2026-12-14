@@ -13,7 +13,8 @@ from schemas import (
     TicketResponse,
     LoginRequest,
     TokenResponse,
-    UserResponse
+    UserResponse,
+    TicketClassificationUpdate
 )
 from models import (
     Ticket, User, Category, Priority, Status,
@@ -82,6 +83,74 @@ def require_employee(
             detail="Employee access required"
         )
     return user
+
+# restrict access to administrator accounts
+def require_admin(
+    user: User = Depends(get_current_user)
+):
+    if user.role.role_name != "admin":
+        raise HTTPException(
+            status_code=403,
+            detail="Administrator access required"
+        )
+
+    return user
+
+# filter tickets based on user role and permissions
+def build_tickets_query(db: Session, user: User):
+    role = user.role.role_name
+    query = db.query(Ticket)
+
+    # employees can only access their own tickets
+    if role == "user":
+        query = query.filter(
+            Ticket.created_by == user.user_id
+        )
+
+    # specialists can only access tickets from their active groups
+    elif role == "specialist":
+        group_ids = (
+            db.query(GroupMembership.group_id)
+            .join(SpecialistGroup)
+            .filter(
+                GroupMembership.user_id == user.user_id,
+                SpecialistGroup.is_active == True
+            )
+        )
+
+        query = query.filter(
+            Ticket.group_id.in_(group_ids)
+        )
+
+    # administrators can access all tickets
+    elif role == "admin":
+        pass
+
+    else:
+        raise HTTPException(
+            status_code=403,
+            detail="Access denied"
+        )
+
+    return query
+
+# retrieve a specific ticket and verify access
+def get_specific_ticket(
+    ticket_id: int,
+    db: Session,
+    user: User
+):
+    ticket = build_tickets_query(db, user).filter(
+        Ticket.ticket_id == ticket_id
+    ).first()
+
+    if ticket is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Ticket not found"
+        )
+
+    return ticket
 
 @app.get("/")
 def home():
@@ -304,40 +373,74 @@ def list_tickets(
     db: Session = Depends(get_db),
     user: User = Depends(get_current_user)
 ):
-    role = user.role.role_name
-    query = db.query(Ticket)
-
-    # employees can only view their own tickets
-    if role == "user":
-        query = query.filter(
-            Ticket.created_by == user.user_id
-        )
-
-    # specialists can only view tickets from their active groups
-    elif role == "specialist":
-        group_ids = (
-            db.query(GroupMembership.group_id)
-            .join(SpecialistGroup)
-            .filter(
-                GroupMembership.user_id == user.user_id,
-                SpecialistGroup.is_active == True
-            )
-        )
-        query = query.filter(
-            Ticket.group_id.in_(group_ids)
-        )
-
-    # administrators can view all tickets
-    elif role == "admin":
-        pass
-    else:
-        raise HTTPException(
-            status_code=403,
-            detail="Access denied"
-        )
-    
-    tickets = query.order_by(
-        Ticket.ticket_id.desc()
-    ).all()
+    # retrieve tickets accessible to authenticated user
+    tickets = build_tickets_query(
+        db, user
+    ).order_by(Ticket.ticket_id.desc()).all()
 
     return [ticket_response(ticket) for ticket in tickets]
+
+# retrieve individual ticket
+@app.get("/tickets/{ticket_id}", response_model=TicketResponse)
+def get_ticket(
+    ticket_id: int,
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user)
+):
+    ticket = get_specific_ticket(
+        ticket_id, db, user
+    )
+
+    return ticket_response(ticket)
+
+# manually classify ticket
+@app.patch(
+    "/tickets/{ticket_id}/classification",
+    response_model=TicketResponse
+)
+def update_ticket_classification(
+    ticket_id: int,
+    classification_data: TicketClassificationUpdate,
+    db: Session = Depends(get_db),
+    user: User = Depends(require_admin)
+):
+    # retrieve ticket
+    ticket = get_specific_ticket(ticket_id, db, user)
+
+    # check if ticket requires manual classification
+    if ticket.classification_status != "manual_review":
+        raise HTTPException(
+            status_code=409,
+            detail="Ticket does not require manual classification"
+        )
+
+    # find selected active category
+    category = db.query(Category).filter_by(
+        category_id=classification_data.category_id,
+        is_active=True
+    ).first()
+
+    if category is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Category not found or inactive"
+        )
+
+    # check if responsible specialist group is available
+    if category.group is None or not category.group.is_active:
+        raise HTTPException(
+            status_code=400,
+            detail="Specialist group unavailable"
+        )
+
+    # manually assign category and specialist group
+    ticket.category_id = category.category_id
+    ticket.group_id = category.default_group_id
+    ticket.classification_status = "completed"
+    ticket.classification_method = "manual"
+
+    # save classification results
+    db.commit()
+    db.refresh(ticket)
+
+    return ticket_response(ticket)
