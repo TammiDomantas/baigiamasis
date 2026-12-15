@@ -65,3 +65,11 @@ class CategoryResponse(BaseModel):
     description: str | None
     default_group_id: int
     default_group_name: str
+
+class TicketPriorityUpdate(BaseModel):
+    priority_id: int = Field(gt=0)
+
+class PriorityResponse(BaseModel):
+    priority_id: int
+    priority_name: str
+    level: int

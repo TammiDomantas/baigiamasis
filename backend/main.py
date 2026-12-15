@@ -15,7 +15,9 @@ from schemas import (
     TokenResponse,
     UserResponse,
     TicketClassificationUpdate,
-    CategoryResponse
+    CategoryResponse,
+    TicketPriorityUpdate,
+    PriorityResponse
 )
 from models import (
     Ticket, User, Category, Priority, Status,
@@ -653,3 +655,85 @@ def list_categories(
         }
         for category in categories
     ]
+
+# retrieve available priorities
+@app.get("/priorities", response_model=list[PriorityResponse])
+def list_priorities(
+    db: Session = Depends(get_db),
+    user: User = Depends(require_admin)
+):
+    # retrieve active priorities
+    priorities = (
+        db.query(Priority)
+        .filter(Priority.is_active == True)
+        .order_by(Priority.level)
+        .all()
+    )
+    return [
+        {
+            "priority_id": priority.priority_id,
+            "priority_name": priority.priority_name,
+            "level": priority.level
+        }
+        for priority in priorities
+    ]
+
+# manually adjust ticket priority
+@app.patch(
+    "/tickets/{ticket_id}/priority",
+    response_model=TicketResponse
+)
+def update_ticket_priority(
+    ticket_id: int,
+    priority_data: TicketPriorityUpdate,
+    db: Session = Depends(get_db),
+    user: User = Depends(require_admin)
+):
+    # retrieve ticket
+    ticket = get_specific_ticket(ticket_id, db, user)
+    # find selected active priority
+    priority = db.query(Priority).filter_by(
+        priority_id=priority_data.priority_id,
+        is_active=True
+    ).first()
+    if priority is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Priority not found or inactive"
+        )
+    
+    # prevent lowering priority of safety-related tickets
+    if ticket.safety_risk and priority.priority_name != "critical":
+        raise HTTPException(
+            status_code=409,
+            detail="Safety-related tickets require critical priority"
+        )
+
+    # check if selected priority is already assigned
+    if ticket.priority_id == priority.priority_id:
+        return ticket_response(ticket)
+
+    # store previous priority
+    old_priority = (
+        ticket.priority.priority_name
+        if ticket.priority else None
+    )
+
+    # update current priority
+    ticket.priority_id = priority.priority_id
+
+    # record priority change
+    record_ticket_history(
+        db, ticket.ticket_id,
+        "priority",
+        old_priority,
+        priority.priority_name,
+        user.user_id,
+        "user"
+    )
+
+    # save changes
+    db.commit()
+    db.refresh(ticket)
+
+    return ticket_response(ticket)
