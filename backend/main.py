@@ -270,6 +270,17 @@ def create_ticket(
     )
 
     db.add(ticket)
+    db.flush()
+    # record ticket creation
+    record_ticket_history(
+        db, ticket.ticket_id,
+        "status",
+        None,
+        status.status_name,
+        requester.user_id,
+        "user"
+    )
+
     db.commit()
     db.refresh(ticket)
 
@@ -298,6 +309,30 @@ def create_ticket(
         ticket.urgency = urgency
         ticket.priority_id = priority_record.priority_id
         ticket.initial_priority_id = priority_record.priority_id
+
+        # record calculated impact
+        record_ticket_history(
+            db, ticket_id,
+            "impact",
+            None,
+            impact
+        )
+
+        # record calculated urgency
+        record_ticket_history(
+            db, ticket_id,
+            "urgency",
+            None,
+            urgency
+        )
+
+        # record calculated priority
+        record_ticket_history(
+            db, ticket_id,
+            "priority",
+            None,
+            priority_record.priority_name
+        )
 
         # save priority results
         db.commit()
@@ -341,6 +376,27 @@ def create_ticket(
             ticket.group_id = category.default_group_id
             ticket.classification_status = "completed"
             ticket.classification_method = "ml"
+            # record automatic category assignment
+            record_ticket_history(
+                db, ticket_id,
+                "category",
+                None,
+                category.category_name
+            )
+            # record automatic specialist group assignment
+            record_ticket_history(
+                db, ticket_id,
+                "group",
+                None,
+                category.group.group_name
+            )
+            # record classification method
+            record_ticket_history(
+                db, ticket_id,
+                "classification_method",
+                None,
+                "ml"
+            )
 
         else:
             # if unreliable or unavailable, leave for manual review
@@ -350,6 +406,13 @@ def create_ticket(
             ticket.classification_method = None
 
 
+        # record classification status
+        record_ticket_history(
+            db, ticket_id,
+            "classification_status",
+            "pending",
+            ticket.classification_status
+        )
         # save results
         db.commit()
         db.refresh(ticket)
@@ -361,7 +424,16 @@ def create_ticket(
 
         # keep the saved ticket for manual review
         ticket = db.get(Ticket, ticket_id)
+        old_classification_status = ticket.classification_status
         ticket.classification_status = "manual_review"
+
+        # record classification status change
+        record_ticket_history(
+            db, ticket_id,
+            "classification_status",
+            old_classification_status,
+            ticket.classification_status
+        )
         db.commit()
         db.refresh(ticket)
 
