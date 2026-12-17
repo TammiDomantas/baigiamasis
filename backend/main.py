@@ -99,6 +99,18 @@ def require_admin(
 
     return user
 
+# restrict access to specialists and administrators
+def require_specialist_or_admin(
+    user: User = Depends(get_current_user)
+):
+    if user.role.role_name not in ("specialist", "admin"):
+        raise HTTPException(
+            status_code=403,
+            detail="Specialist or administrator access required"
+        )
+
+    return user
+
 # filter tickets based on user role and permissions
 def build_tickets_query(db: Session, user: User):
     role = user.role.role_name
@@ -503,7 +515,7 @@ def update_ticket_classification(
     ticket_id: int,
     classification_data: TicketClassificationUpdate,
     db: Session = Depends(get_db),
-    user: User = Depends(require_admin)
+    user: User = Depends(require_specialist_or_admin)
 ):
     # retrieve ticket
     ticket = get_specific_ticket(ticket_id, db, user)
@@ -559,8 +571,17 @@ def update_ticket_classification(
         if ticket.assigned_specialist_id is not None else None
     )
 
-    # remove assigned specialist if responsible group changes
-    if ticket.group_id != category.default_group_id:
+    # check specialist membership if responsible group changes
+    if (
+        ticket.group_id != category.default_group_id
+        and ticket.assigned_specialist_id is not None
+    ):
+        membership = db.query(GroupMembership).filter_by(
+            user_id=ticket.assigned_specialist_id,
+            group_id=category.default_group_id
+        ).first()
+    # remove specialist if they do not belong to the new group
+    if membership is None:
         ticket.assigned_specialist_id = None
 
     # manually assign category and specialist group
@@ -630,7 +651,7 @@ def update_ticket_classification(
 @app.get("/categories", response_model=list[CategoryResponse])
 def list_categories(
     db: Session = Depends(get_db),
-    user: User = Depends(require_admin)
+    user: User = Depends(require_specialist_or_admin)
 ):
     # retrieve active categories with active specialist groups
     categories = (
@@ -660,7 +681,7 @@ def list_categories(
 @app.get("/priorities", response_model=list[PriorityResponse])
 def list_priorities(
     db: Session = Depends(get_db),
-    user: User = Depends(require_admin)
+    user: User = Depends(require_specialist_or_admin)
 ):
     # retrieve active priorities
     priorities = (
@@ -687,10 +708,19 @@ def update_ticket_priority(
     ticket_id: int,
     priority_data: TicketPriorityUpdate,
     db: Session = Depends(get_db),
-    user: User = Depends(require_admin)
+    user: User = Depends(require_specialist_or_admin)
 ):
     # retrieve ticket
     ticket = get_specific_ticket(ticket_id, db, user)
+    # only administrators can process unclassified tickets
+    if (
+        ticket.classification_status == "manual_review"
+        and user.role.role_name != "admin"
+    ):
+        raise HTTPException(
+            status_code=403,
+            detail="Manual classification requires administrator access"
+        )
     # find selected active priority
     priority = db.query(Priority).filter_by(
         priority_id=priority_data.priority_id,
