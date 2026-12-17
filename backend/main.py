@@ -17,7 +17,9 @@ from schemas import (
     TicketClassificationUpdate,
     CategoryResponse,
     TicketPriorityUpdate,
-    PriorityResponse
+    PriorityResponse,
+    TicketAssignmentUpdate,
+    SpecialistResponse
 )
 from models import (
     Ticket, User, Category, Priority, Status,
@@ -166,6 +168,23 @@ def get_specific_ticket(
         )
 
     return ticket
+
+# retrieve eligible specialists from a specific group
+def get_group_specialists(db: Session, group_id: int):
+    return (
+        db.query(User)
+        .join(GroupMembership, GroupMembership.user_id == User.user_id)
+        .join(
+            SpecialistGroup,
+            SpecialistGroup.group_id == GroupMembership.group_id
+        )
+        .filter(
+            GroupMembership.group_id == group_id,
+            SpecialistGroup.is_active == True,
+            User.is_active == True,
+            User.role.has(role_name="specialist")
+        )
+    )
 
 # record ticket changes
 def record_ticket_history(
@@ -469,6 +488,11 @@ def ticket_response(ticket: Ticket):
         "classification_status": ticket.classification_status,
         "category_id": ticket.category_id,
         "assigned_group_id": ticket.group_id,
+        "assigned_specialist_id": ticket.assigned_specialist_id,
+        "assigned_specialist_name": (
+            ticket.assigned_specialist.full_name
+            if ticket.assigned_specialist else None
+        ),
         "category_name": ticket.category.category_name if ticket.category else None,
         "assigned_group_name": (
             ticket.assigned_group.group_name if ticket.assigned_group else None
@@ -763,6 +787,137 @@ def update_ticket_priority(
     )
 
     # save changes
+    db.commit()
+    db.refresh(ticket)
+
+    return ticket_response(ticket)
+
+# retrieve specialists available for ticket assignment
+@app.get(
+    "/tickets/{ticket_id}/specialists",
+    response_model=list[SpecialistResponse]
+)
+def list_ticket_specialists(
+    ticket_id: int,
+    db: Session = Depends(get_db),
+    user: User = Depends(require_specialist_or_admin)
+):
+    # retrieve ticket and verify access
+    ticket = get_specific_ticket(ticket_id, db, user)
+
+    # check if ticket has an assigned group
+    if ticket.group_id is None:
+        return []
+
+    # retrieve eligible specialists
+    specialists = (
+        get_group_specialists(db, ticket.group_id)
+        .order_by(User.full_name)
+        .all()
+    )
+
+    return [
+        {
+            "user_id": specialist.user_id,
+            "full_name": specialist.full_name
+        }
+        for specialist in specialists
+    ]
+
+# manually assign ticket to a specialist
+@app.patch(
+    "/tickets/{ticket_id}/assignment",
+    response_model=TicketResponse
+)
+def update_ticket_assignment(
+    ticket_id: int,
+    assignment_data: TicketAssignmentUpdate,
+    db: Session = Depends(get_db),
+    user: User = Depends(require_specialist_or_admin)
+):
+    # retrieve ticket and verify access
+    ticket = get_specific_ticket(ticket_id, db, user)
+
+    # check current ticket status
+    old_status = ticket.status.status_name
+
+    if old_status not in ("new", "assigned", "in_progress"):
+        raise HTTPException(
+            status_code=409,
+            detail="Ticket is not available for assignment"
+        )
+
+    # check if ticket has an active specialist group
+    if (
+        ticket.assigned_group is None
+        or not ticket.assigned_group.is_active
+    ):
+        raise HTTPException(
+            status_code=409,
+            detail="Ticket has no active specialist group"
+        )
+
+    # find selected specialist in responsible group
+    specialist = (
+        get_group_specialists(db, ticket.group_id)
+        .filter(User.user_id == assignment_data.specialist_id)
+        .first()
+    )
+
+    if specialist is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Specialist unavailable in responsible group"
+        )
+
+    # check if specialist is already assigned
+    if ticket.assigned_specialist_id == specialist.user_id:
+        return ticket_response(ticket)
+
+    # store previous specialist
+    old_specialist = (
+        str(ticket.assigned_specialist_id)
+        if ticket.assigned_specialist_id is not None else None
+    )
+
+    # change status when assigning a new ticket
+    if old_status == "new":
+        assigned_status = db.query(Status).filter_by(
+            status_name="assigned"
+        ).first()
+
+        if assigned_status is None:
+            raise HTTPException(
+                status_code=500,
+                detail="Assigned ticket status not found"
+            )
+
+        ticket.status_id = assigned_status.status_id
+
+        # record status change
+        record_ticket_history(
+            db, ticket.ticket_id,
+            "status",
+            old_status,
+            "assigned",
+            user.user_id,
+            "user"
+        )
+
+    # assign selected specialist
+    ticket.assigned_specialist_id = specialist.user_id
+
+    # record specialist assignment
+    record_ticket_history(
+        db, ticket.ticket_id,
+        "assigned_specialist",
+        old_specialist,
+        str(specialist.user_id),
+        user.user_id,
+        "user"
+    )
+
+    # save assignment and status changes
     db.commit()
     db.refresh(ticket)
 

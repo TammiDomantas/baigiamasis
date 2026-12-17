@@ -37,6 +37,8 @@ class TicketResponse(BaseModel):
     classification_status: str
     category_id: int | None
     assigned_group_id: int | None
+    assigned_specialist_id: int | None
+    assigned_specialist_name: str | None
     priority: str | None
     impact: str | None
     urgency: str | None
@@ -73,3 +75,10 @@ class PriorityResponse(BaseModel):
     priority_id: int
     priority_name: str
     level: int
+
+class TicketAssignmentUpdate(BaseModel):
+    specialist_id: int = Field(gt=0)
+
+class SpecialistResponse(BaseModel):
+    user_id: int
+    full_name: str
