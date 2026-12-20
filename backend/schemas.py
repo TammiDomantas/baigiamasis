@@ -1,5 +1,6 @@
 from typing import Literal
 from pydantic import BaseModel, Field, ConfigDict
+from datetime import datetime
 
 class TicketCreate(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True)
@@ -89,3 +90,13 @@ class TicketStatusUpdate(BaseModel):
         "solved",
         "closed"
     ]
+
+class TicketHistoryResponse(BaseModel):
+    history_id: int
+    change_type: str
+    change_source: str
+    changed_by: int | None
+    changed_by_name: str | None
+    old_value: str | None
+    new_value: str | None
+    changed_at: datetime

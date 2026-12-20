@@ -20,7 +20,8 @@ from schemas import (
     PriorityResponse,
     TicketAssignmentUpdate,
     SpecialistResponse,
-    TicketStatusUpdate
+    TicketStatusUpdate,
+    TicketHistoryResponse
 )
 from models import (
     Ticket, User, Category, Priority, Status,
@@ -1078,3 +1079,46 @@ def update_ticket_status(
     db.refresh(ticket)
 
     return ticket_response(ticket)
+
+
+# retrieve ticket change history
+@app.get(
+    "/tickets/{ticket_id}/history",
+    response_model=list[TicketHistoryResponse]
+)
+def get_ticket_history(
+    ticket_id: int,
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user)
+):
+    # retrieve ticket and verify access
+    ticket = get_specific_ticket(ticket_id, db, user)
+
+    # retrieve ticket history in chronological order
+    history = (
+        db.query(TicketHistory)
+        .filter(TicketHistory.ticket_id == ticket.ticket_id)
+        .order_by(
+            TicketHistory.changed_at.asc(),
+            TicketHistory.history_id.asc()
+        )
+        .all()
+    )
+
+    # prepare history response
+    return [
+        {
+            "history_id": entry.history_id,
+            "change_type": entry.change_type,
+            "change_source": entry.change_source,
+            "changed_by": entry.changed_by,
+            "changed_by_name": (
+                entry.changed_by_user.full_name
+                if entry.changed_by_user else None
+            ),
+            "old_value": entry.old_value,
+            "new_value": entry.new_value,
+            "changed_at": entry.changed_at
+        }
+        for entry in history
+    ]
