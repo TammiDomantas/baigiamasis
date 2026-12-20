@@ -82,3 +82,10 @@ class TicketAssignmentUpdate(BaseModel):
 class SpecialistResponse(BaseModel):
     user_id: int
     full_name: str
+
+class TicketStatusUpdate(BaseModel):
+    status: Literal[
+        "in_progress",
+        "solved",
+        "closed"
+    ]

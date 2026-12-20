@@ -19,7 +19,8 @@ from schemas import (
     TicketPriorityUpdate,
     PriorityResponse,
     TicketAssignmentUpdate,
-    SpecialistResponse
+    SpecialistResponse,
+    TicketStatusUpdate
 )
 from models import (
     Ticket, User, Category, Priority, Status,
@@ -210,6 +211,45 @@ def record_ticket_history(
     )
 
     db.add(history)
+
+# change ticket status
+def change_ticket_status(
+    db: Session,
+    ticket: Ticket,
+    new_status: str,
+    changed_by: int | None = None,
+    change_source: str = "system"
+):
+    # retrieve current status
+    old_status = ticket.status.status_name
+
+    # avoid unnecessary status changes
+    if old_status == new_status:
+        return
+
+    # retrieve new status from database
+    status = db.query(Status).filter_by(
+        status_name=new_status
+    ).first()
+
+    if status is None:
+        raise HTTPException(
+            status_code=500,
+            detail="Ticket status not found"
+        )
+
+    # update ticket status
+    ticket.status = status
+
+    # record status change
+    record_ticket_history(
+        db, ticket.ticket_id,
+        "status",
+        old_status,
+        new_status,
+        changed_by,
+        change_source
+    )
 
 
 @app.get("/")
@@ -544,6 +584,13 @@ def update_ticket_classification(
     # retrieve ticket
     ticket = get_specific_ticket(ticket_id, db, user)
 
+    # prevent classification changes to finished tickets
+    if ticket.status.status_name in ("solved", "closed"):
+        raise HTTPException(
+            status_code=409,
+            detail="Finished tickets cannot be reclassified"
+        )
+
     # check if ticket requires manual classification
     if ticket.classification_status not in ("manual_review", "completed"):
         raise HTTPException(
@@ -595,18 +642,26 @@ def update_ticket_classification(
         if ticket.assigned_specialist_id is not None else None
     )
 
-    # check specialist membership if responsible group changes
+    # check specialist eligibility if responsible group changes
     if (
         ticket.group_id != category.default_group_id
         and ticket.assigned_specialist_id is not None
     ):
-        membership = db.query(GroupMembership).filter_by(
-            user_id=ticket.assigned_specialist_id,
-            group_id=category.default_group_id
-        ).first()
-    # remove specialist if they do not belong to the new group
-    if membership is None:
-        ticket.assigned_specialist_id = None
+        specialist = (
+            get_group_specialists(db, category.default_group_id)
+            .filter(User.user_id == ticket.assigned_specialist_id)
+            .first()
+        )
+        # remove specialist if unavailable in the new group
+        if specialist is None:
+            ticket.assigned_specialist_id = None
+            # reset status of unresolved tickets
+            if ticket.status.status_name in ("assigned", "in_progress"):
+                change_ticket_status(
+                    db,
+                    ticket,
+                    "new"
+                )
 
     # manually assign category and specialist group
     ticket.category_id = category.category_id
@@ -736,6 +791,14 @@ def update_ticket_priority(
 ):
     # retrieve ticket
     ticket = get_specific_ticket(ticket_id, db, user)
+
+    # prevent classification changes to finished tickets
+    if ticket.status.status_name in ("solved", "closed"):
+        raise HTTPException(
+            status_code=409,
+            detail="Finished ticket priority cannot be changed"
+        )
+
     # only administrators can process unclassified tickets
     if (
         ticket.classification_status == "manual_review"
@@ -882,17 +945,13 @@ def update_ticket_assignment(
 
     # change status when assigning a new ticket
     if old_status == "new":
-        assigned_status = db.query(Status).filter_by(
-            status_name="assigned"
-        ).first()
-
-        if assigned_status is None:
-            raise HTTPException(
-                status_code=500,
-                detail="Assigned ticket status not found"
-            )
-
-        ticket.status_id = assigned_status.status_id
+        change_ticket_status(
+            db,
+            ticket,
+            "assigned",
+            user.user_id,
+            "user"
+        )
 
         # record status change
         record_ticket_history(
@@ -918,6 +977,103 @@ def update_ticket_assignment(
     )
 
     # save assignment and status changes
+    db.commit()
+    db.refresh(ticket)
+
+    return ticket_response(ticket)
+
+# manually change ticket status
+@app.patch(
+    "/tickets/{ticket_id}/status",
+    response_model=TicketResponse
+)
+def update_ticket_status(
+    ticket_id: int,
+    status_data: TicketStatusUpdate,
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user)
+):
+    # retrieve ticket and verify access
+    ticket = get_specific_ticket(ticket_id, db, user)
+
+    current_status = ticket.status.status_name
+    new_status = status_data.status
+    role = user.role.role_name
+
+    # prevent changes to closed tickets
+    if current_status == "closed":
+        raise HTTPException(
+            status_code=409,
+            detail="Closed tickets cannot be reopened"
+        )
+
+    # check if user is the assigned specialist
+    is_assigned_specialist = (
+        role == "specialist"
+        and ticket.assigned_specialist_id == user.user_id
+    )
+
+    # check if user is the ticket requester
+    is_requester = (
+        role == "user"
+        and ticket.created_by == user.user_id
+    )
+
+    # define allowed manual status transitions
+    allowed_transitions = {
+        ("assigned", "in_progress"),
+        ("in_progress", "solved"),
+        ("solved", "closed"),
+        ("solved", "in_progress")
+    }
+
+    # validate status transition
+    if (current_status, new_status) not in allowed_transitions:
+        raise HTTPException(
+            status_code=409,
+            detail="Invalid ticket status transition"
+        )
+
+    # only assigned specialist can start or resolve ticket
+    if current_status in ("assigned", "in_progress"):
+        if not is_assigned_specialist:
+            raise HTTPException(
+                status_code=403,
+                detail="Assigned specialist access required"
+            )
+
+    # only requester or administrator can close or reopen
+    elif current_status == "solved":
+        if not (is_requester or role == "admin"):
+            raise HTTPException(
+                status_code=403,
+                detail="Requester or administrator access required"
+            )
+
+    # reopened tickets must have an eligible specialist
+    if current_status == "solved" and new_status == "in_progress":
+        if (
+            ticket.group_id is None
+            or ticket.assigned_specialist_id is None
+            or get_group_specialists(db, ticket.group_id)
+            .filter(User.user_id == ticket.assigned_specialist_id)
+            .first() is None
+        ):
+            raise HTTPException(
+                status_code=409,
+                detail="Ticket has no eligible assigned specialist"
+            )
+
+    # change status and record history
+    change_ticket_status(
+        db,
+        ticket,
+        new_status,
+        user.user_id,
+        "user"
+    )
+
+    # save changes
     db.commit()
     db.refresh(ticket)
 
