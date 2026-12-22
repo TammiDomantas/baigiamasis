@@ -100,3 +100,15 @@ class TicketHistoryResponse(BaseModel):
     old_value: str | None
     new_value: str | None
     changed_at: datetime
+
+class MessageCreate(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+    message_text: str = Field(min_length=1)
+
+class MessageResponse(BaseModel):
+    message_id: int
+    ticket_id: int
+    sender_id: int
+    sender_name: str
+    message_text: str
+    created_at: datetime

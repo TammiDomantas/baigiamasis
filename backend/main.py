@@ -21,11 +21,13 @@ from schemas import (
     TicketAssignmentUpdate,
     SpecialistResponse,
     TicketStatusUpdate,
-    TicketHistoryResponse
+    TicketHistoryResponse,
+    MessageCreate,
+    MessageResponse
 )
 from models import (
     Ticket, User, Category, Priority, Status,
-    SpecialistGroup, GroupMembership, TicketHistory
+    SpecialistGroup, GroupMembership, TicketHistory, Message
 )
 
 
@@ -545,6 +547,16 @@ def ticket_response(ticket: Ticket):
         )
     }
 
+# prepare message response
+def message_response(message: Message, sender: User):
+    return {
+        "message_id": message.message_id,
+        "ticket_id": message.ticket_id,
+        "sender_id": message.sender_id,
+        "sender_name": sender.full_name,
+        "message_text": message.message_text,
+        "created_at": message.created_at
+    }
 
 @app.get("/tickets", response_model=list[TicketResponse])
 def list_tickets(
@@ -590,6 +602,13 @@ def update_ticket_classification(
         raise HTTPException(
             status_code=409,
             detail="Finished tickets cannot be reclassified"
+        )
+
+    # prevent classification changes to finished tickets
+    if ticket.status.status_name in ("solved", "closed"):
+        raise HTTPException(
+            status_code=409,
+            detail="Finished ticket priority cannot be changed"
         )
 
     # check if ticket requires manual classification
@@ -793,13 +812,6 @@ def update_ticket_priority(
     # retrieve ticket
     ticket = get_specific_ticket(ticket_id, db, user)
 
-    # prevent classification changes to finished tickets
-    if ticket.status.status_name in ("solved", "closed"):
-        raise HTTPException(
-            status_code=409,
-            detail="Finished ticket priority cannot be changed"
-        )
-
     # only administrators can process unclassified tickets
     if (
         ticket.classification_status == "manual_review"
@@ -949,16 +961,6 @@ def update_ticket_assignment(
         change_ticket_status(
             db,
             ticket,
-            "assigned",
-            user.user_id,
-            "user"
-        )
-
-        # record status change
-        record_ticket_history(
-            db, ticket.ticket_id,
-            "status",
-            old_status,
             "assigned",
             user.user_id,
             "user"
@@ -1122,3 +1124,77 @@ def get_ticket_history(
         }
         for entry in history
     ]
+
+# retrieve messages associated with a ticket
+@app.get(
+    "/tickets/{ticket_id}/messages",
+    response_model=list[MessageResponse]
+)
+def get_ticket_messages(
+    ticket_id: int,
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user)
+):
+    # retrieve ticket and verify access
+    ticket = get_specific_ticket(ticket_id, db, user)
+
+    # retrieve messages and their senders
+    messages = (
+        db.query(Message, User)
+        .join(User, Message.sender_id == User.user_id)
+        .filter(Message.ticket_id == ticket.ticket_id)
+        .order_by(
+            Message.created_at.asc(),
+            Message.message_id.asc()
+        )
+        .all()
+    )
+
+    # prepare message responses
+    return [
+        message_response(message, sender)
+        for message, sender in messages
+    ]
+
+# send a message associated with a ticket
+@app.post(
+    "/tickets/{ticket_id}/messages",
+    response_model=MessageResponse,
+    status_code=201
+)
+def create_ticket_message(
+    ticket_id: int,
+    message_data: MessageCreate,
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user)
+):
+    # only employees and specialists can send messages
+    if user.role.role_name not in ("user", "specialist"):
+        raise HTTPException(
+            status_code=403,
+            detail="Message submission access denied"
+        )
+
+    # retrieve ticket and verify access
+    ticket = get_specific_ticket(ticket_id, db, user)
+
+    # prevent sending messages to closed tickets
+    if ticket.status.status_name == "closed":
+        raise HTTPException(
+            status_code=409,
+            detail="Cannot send messages to closed tickets"
+        )
+
+    # create message
+    message = Message(
+        ticket_id=ticket.ticket_id,
+        sender_id=user.user_id,
+        message_text=message_data.message_text
+    )
+
+    # save message
+    db.add(message)
+    db.commit()
+    db.refresh(message)
+
+    return message_response(message, user)
