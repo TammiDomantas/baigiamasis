@@ -560,14 +560,44 @@ def message_response(message: Message, sender: User):
 
 @app.get("/tickets", response_model=list[TicketResponse])
 def list_tickets(
+    category_id: int | None = None,
+    priority_id: int | None = None,
+    status_id: int | None = None,
+    group_id: int | None = None,
+    specialist_id: int | None = None,
+    classification_status: str | None = None,
     db: Session = Depends(get_db),
     user: User = Depends(get_current_user)
 ):
     # retrieve tickets accessible to authenticated user
-    tickets = build_tickets_query(
-        db, user
-    ).order_by(Ticket.ticket_id.desc()).all()
+    query = build_tickets_query(db, user)
 
+    # filter by category
+    if category_id is not None:
+        query = query.filter(Ticket.category_id == category_id)
+    # filter by priority
+    if priority_id is not None:
+        query = query.filter(Ticket.priority_id == priority_id)
+    # filter by status
+    if status_id is not None:
+        query = query.filter(Ticket.status_id == status_id)
+    # filter by responsible specialist group
+    if group_id is not None:
+        query = query.filter(Ticket.group_id == group_id)
+    # filter by assigned specialist
+    if specialist_id is not None:
+        query = query.filter(
+            Ticket.assigned_specialist_id == specialist_id
+        )
+    # filter by classification status
+    if classification_status is not None:
+        query = query.filter(
+            Ticket.classification_status == classification_status
+        )
+
+    # retrieve filtered tickets, newest first
+    tickets = query.order_by(Ticket.ticket_id.desc()).all()
+    
     return [ticket_response(ticket) for ticket in tickets]
 
 # retrieve individual ticket
