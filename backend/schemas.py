@@ -112,3 +112,34 @@ class MessageResponse(BaseModel):
     sender_name: str
     message_text: str
     created_at: datetime
+
+class UserCreate(BaseModel):
+    email: str = Field(
+        min_length=3,
+        max_length=255,
+        pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$"
+    )
+    full_name: str = Field(min_length=1, max_length=255)
+    password: str = Field(min_length=8, max_length=128)
+    role_id: int = Field(gt=0)
+
+
+class UserUpdate(BaseModel):
+    full_name: str | None = Field(
+        default=None,
+        min_length=1,
+        max_length=255
+    )
+    role_id: int | None = Field(default=None, gt=0)
+    is_active: bool | None = Field(default=None, strict=True)
+
+
+class AdminUserResponse(UserResponse):
+    role_id: int
+    is_active: bool
+    created_at: datetime
+
+
+class RoleResponse(BaseModel):
+    role_id: int
+    role_name: str

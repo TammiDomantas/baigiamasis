@@ -19,6 +19,10 @@ if not SECRET_KEY:
 # password hashing
 password_hash = PasswordHash.recommended()
 
+# generate password hash
+def hash_password(password: str) -> str:
+    return password_hash.hash(password)
+
 # verify entered password against stored hash
 def verify_password(password: str, stored_hash: str) -> bool:
     return password_hash.verify(password, stored_hash)

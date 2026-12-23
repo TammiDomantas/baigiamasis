@@ -6,7 +6,12 @@ from priority import calculate_priority
 from fastapi.responses import FileResponse
 from pathlib import Path
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
-from auth import verify_password, create_access_token, decode_access_token
+from auth import (
+    verify_password,
+    hash_password,
+    create_access_token,
+    decode_access_token
+)
 import logging
 from schemas import (
     TicketCreate,
@@ -23,13 +28,18 @@ from schemas import (
     TicketStatusUpdate,
     TicketHistoryResponse,
     MessageCreate,
-    MessageResponse
+    MessageResponse,
+    UserCreate,
+    UserUpdate,
+    AdminUserResponse,
+    RoleResponse
 )
 from models import (
     Ticket, User, Category, Priority, Status,
-    SpecialistGroup, GroupMembership, TicketHistory, Message
+    SpecialistGroup, GroupMembership, TicketHistory, Message, Role
 )
-
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy import func
 
 app = FastAPI(title="Helpdesk API")
 
@@ -557,6 +567,19 @@ def message_response(message: Message, sender: User):
         "message_text": message.message_text,
         "created_at": message.created_at
     }
+
+# prepare administrator user response
+def admin_user_response(user: User):
+    return {
+        "user_id": user.user_id,
+        "email": user.email,
+        "full_name": user.full_name,
+        "role_id": user.role_id,
+        "role": user.role.role_name,
+        "is_active": user.is_active,
+        "created_at": user.created_at
+    }
+
 
 @app.get("/tickets", response_model=list[TicketResponse])
 def list_tickets(
@@ -1229,3 +1252,215 @@ def create_ticket_message(
     db.refresh(message)
 
     return message_response(message, user)
+
+
+# retrieve available user roles
+@app.get("/admin/roles", response_model=list[RoleResponse])
+def list_roles(
+    db: Session = Depends(get_db),
+    admin: User = Depends(require_admin)
+):
+    roles = (
+        db.query(Role)
+        .filter(Role.role_name.in_(["user", "specialist", "admin"]))
+        .order_by(Role.role_id)
+        .all()
+    )
+
+    return [
+        {
+            "role_id": role.role_id,
+            "role_name": role.role_name
+        }
+        for role in roles
+    ]
+
+# retrieve all user accounts
+@app.get("/admin/users", response_model=list[AdminUserResponse])
+def list_users(
+    db: Session = Depends(get_db),
+    admin: User = Depends(require_admin)
+):
+    users = (
+        db.query(User)
+        .order_by(User.full_name)
+        .all()
+    )
+
+    return [admin_user_response(user) for user in users]
+
+# create a new user account
+@app.post(
+    "/admin/users",
+    response_model=AdminUserResponse,
+    status_code=201
+)
+def create_user(
+    user_data: UserCreate,
+    db: Session = Depends(get_db),
+    admin: User = Depends(require_admin)
+):
+    # normalize user information
+    email = user_data.email.strip().lower()
+    full_name = user_data.full_name.strip()
+
+    if not full_name:
+        raise HTTPException(
+            status_code=422,
+            detail="Full name cannot be empty"
+        )
+
+    # check if email is already registered
+    existing_user = db.query(User).filter(
+        func.lower(User.email) == email
+    ).first()
+
+    if existing_user is not None:
+        raise HTTPException(
+            status_code=409,
+            detail="Email already registered"
+        )
+
+    # validate selected role
+    role = db.query(Role).filter(
+        Role.role_id == user_data.role_id,
+        Role.role_name.in_(["user", "specialist", "admin"])
+    ).first()
+
+    if role is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Role not found"
+        )
+
+    # create user with hashed password
+    new_user = User(
+        email=email,
+        full_name=full_name,
+        password_hash=hash_password(user_data.password),
+        role_id=role.role_id,
+        is_active=True
+    )
+
+    # save user account
+    db.add(new_user)
+
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(
+            status_code=409,
+            detail="User account could not be created"
+        )
+
+    db.refresh(new_user)
+
+    return admin_user_response(new_user)
+
+# update existing user account
+@app.patch(
+    "/admin/users/{user_id}",
+    response_model=AdminUserResponse
+)
+def update_user(
+    user_id: int,
+    user_data: UserUpdate,
+    db: Session = Depends(get_db),
+    admin: User = Depends(require_admin)
+):
+    # retrieve selected user
+    target_user = db.get(User, user_id)
+
+    if target_user is None:
+        raise HTTPException(
+            status_code=404,
+            detail="User not found"
+        )
+
+    # determine updated role
+    new_role = target_user.role
+
+    if user_data.role_id is not None:
+        new_role = db.query(Role).filter(
+            Role.role_id == user_data.role_id,
+            Role.role_name.in_(["user", "specialist", "admin"])
+        ).first()
+
+        if new_role is None:
+            raise HTTPException(
+                status_code=404,
+                detail="Role not found"
+            )
+
+    # prevent administrators from removing their own access
+    if target_user.user_id == admin.user_id:
+        if (
+            user_data.is_active is False
+            or new_role.role_name != "admin"
+        ):
+            raise HTTPException(
+                status_code=409,
+                detail="Cannot remove your own administrator access"
+            )
+
+    # check if specialist is losing specialist access
+    if (
+        target_user.role.role_name == "specialist"
+        and (
+            new_role.role_name != "specialist"
+            or user_data.is_active is False
+        )
+    ):
+        # check for unfinished assigned tickets
+        unfinished_ticket = (
+            db.query(Ticket)
+            .join(Ticket.status)
+            .filter(
+                Ticket.assigned_specialist_id == user_id,
+                Status.status_name.in_(
+                    ["new", "assigned", "in_progress", "solved"]
+                )
+            )
+            .first()
+        )
+
+        if unfinished_ticket is not None:
+            raise HTTPException(
+                status_code=409,
+                detail="Specialist still has unfinished assigned tickets"
+            )
+
+    # update full name
+    if user_data.full_name is not None:
+        full_name = user_data.full_name.strip()
+
+        if not full_name:
+            raise HTTPException(
+                status_code=422,
+                detail="Full name cannot be empty"
+            )
+
+        target_user.full_name = full_name
+
+    # remove group memberships when leaving specialist role
+    if (
+        target_user.role.role_name == "specialist"
+        and new_role.role_name != "specialist"
+    ):
+        db.query(GroupMembership).filter(
+            GroupMembership.user_id == user_id
+        ).delete(synchronize_session=False)
+
+    # update user role
+    target_user.role = new_role
+
+    # update account activity
+    if user_data.is_active is not None:
+        target_user.is_active = user_data.is_active
+
+    # save account changes
+    db.commit()
+    db.refresh(target_user)
+
+    return admin_user_response(target_user)
