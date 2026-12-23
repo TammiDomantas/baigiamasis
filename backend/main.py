@@ -634,11 +634,14 @@ def update_ticket_classification(
             detail="Finished tickets cannot be reclassified"
         )
 
-    # prevent classification changes to finished tickets
-    if ticket.status.status_name in ("solved", "closed"):
+    # only administrators can manually classify unclassified tickets
+    if (
+        ticket.classification_status == "manual_review"
+        and user.role.role_name != "admin"
+    ):
         raise HTTPException(
-            status_code=409,
-            detail="Finished ticket priority cannot be changed"
+            status_code=403,
+            detail="Manual classification requires administrator access"
         )
 
     # check if ticket requires manual classification
@@ -842,15 +845,13 @@ def update_ticket_priority(
     # retrieve ticket
     ticket = get_specific_ticket(ticket_id, db, user)
 
-    # only administrators can process unclassified tickets
-    if (
-        ticket.classification_status == "manual_review"
-        and user.role.role_name != "admin"
-    ):
+    # prevent priority changes to finished tickets
+    if ticket.status.status_name in ("solved", "closed"):
         raise HTTPException(
-            status_code=403,
-            detail="Manual classification requires administrator access"
+            status_code=409,
+            detail="Finished ticket priority cannot be changed"
         )
+    
     # find selected active priority
     priority = db.query(Priority).filter_by(
         priority_id=priority_data.priority_id,
