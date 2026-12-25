@@ -143,3 +143,41 @@ class AdminUserResponse(UserResponse):
 class RoleResponse(BaseModel):
     role_id: int
     role_name: str
+
+class GroupCreate(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    group_name: str = Field(min_length=1, max_length=255)
+    description: str | None = None
+
+
+class GroupUpdate(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    group_name: str | None = Field(
+        default=None,
+        min_length=1,
+        max_length=255
+    )
+    description: str | None = None
+    is_active: bool | None = Field(default=None, strict=True)
+
+
+class GroupResponse(BaseModel):
+    group_id: int
+    group_name: str
+    description: str | None
+    is_active: bool
+
+    model_config = ConfigDict(from_attributes=True)
+
+class GroupMemberCreate(BaseModel):
+    user_id: int = Field(gt=0)
+
+class GroupMemberResponse(BaseModel):
+    user_id: int
+    full_name: str
+    email: str
+    is_active: bool
+
+    model_config = ConfigDict(from_attributes=True)

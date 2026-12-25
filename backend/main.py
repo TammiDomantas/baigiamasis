@@ -32,7 +32,12 @@ from schemas import (
     UserCreate,
     UserUpdate,
     AdminUserResponse,
-    RoleResponse
+    RoleResponse,
+    GroupCreate,
+    GroupUpdate,
+    GroupResponse,
+    GroupMemberCreate,
+    GroupMemberResponse
 )
 from models import (
     Ticket, User, Category, Priority, Status,
@@ -1464,3 +1469,193 @@ def update_user(
     db.refresh(target_user)
 
     return admin_user_response(target_user)
+
+# retrieve all specialist groups
+@app.get(
+    "/admin/groups",
+    response_model=list[GroupResponse]
+)
+def list_groups(
+    db: Session = Depends(get_db),
+    admin: User = Depends(require_admin)
+):
+    groups = (
+        db.query(SpecialistGroup)
+        .order_by(SpecialistGroup.group_name)
+        .all()
+    )
+
+    return groups
+
+# create a new specialist group
+@app.post(
+    "/admin/groups",
+    response_model=GroupResponse,
+    status_code=201
+)
+def create_group(
+    group_data: GroupCreate,
+    db: Session = Depends(get_db),
+    admin: User = Depends(require_admin)
+):
+    # check if group name is already used
+    existing_group = db.query(SpecialistGroup).filter(
+        func.lower(SpecialistGroup.group_name)
+        == group_data.group_name.lower()
+    ).first()
+
+    if existing_group is not None:
+        raise HTTPException(
+            status_code=409,
+            detail="Specialist group already exists"
+        )
+
+    # create specialist group
+    group = SpecialistGroup(
+        group_name=group_data.group_name,
+        description=group_data.description,
+        is_active=True
+    )
+
+    # save specialist group
+    db.add(group)
+
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(
+            status_code=409,
+            detail="Specialist group could not be created"
+        )
+
+    db.refresh(group)
+
+    return group
+
+# update existing specialist group
+@app.patch(
+    "/admin/groups/{group_id}",
+    response_model=GroupResponse
+)
+def update_group(
+    group_id: int,
+    group_data: GroupUpdate,
+    db: Session = Depends(get_db),
+    admin: User = Depends(require_admin)
+):
+    # retrieve selected group
+    group = db.get(SpecialistGroup, group_id)
+
+    if group is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Specialist group not found"
+        )
+
+    # validate new group name
+    if group_data.group_name is not None:
+        existing_group = db.query(SpecialistGroup).filter(
+            func.lower(SpecialistGroup.group_name)
+            == group_data.group_name.lower(),
+            SpecialistGroup.group_id != group_id
+        ).first()
+
+        if existing_group is not None:
+            raise HTTPException(
+                status_code=409,
+                detail="Specialist group name already exists"
+            )
+
+    # validate group deactivation
+    if group_data.is_active is False and group.is_active:
+
+        # check if active categories depend on this group
+        active_category = db.query(Category).filter(
+            Category.default_group_id == group_id,
+            Category.is_active == True
+        ).first()
+
+        if active_category is not None:
+            raise HTTPException(
+                status_code=409,
+                detail="Group has active categories"
+            )
+
+        # check for unfinished tickets
+        unfinished_ticket = (
+            db.query(Ticket)
+            .join(Ticket.status)
+            .filter(
+                Ticket.group_id == group_id,
+                Status.status_name.in_(
+                    ["new", "assigned", "in_progress", "solved"]
+                )
+            )
+            .first()
+        )
+
+        if unfinished_ticket is not None:
+            raise HTTPException(
+                status_code=409,
+                detail="Group still has unfinished tickets"
+            )
+
+    # update group name
+    if group_data.group_name is not None:
+        group.group_name = group_data.group_name
+
+    # update or remove group description
+    if "description" in group_data.model_fields_set:
+        group.description = group_data.description
+
+    # update group activity
+    if group_data.is_active is not None:
+        group.is_active = group_data.is_active
+
+    # save group changes
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(
+            status_code=409,
+            detail="Specialist group could not be updated"
+        )
+
+    db.refresh(group)
+
+    return group
+
+# retrieve specialist group members
+@app.get(
+    "/admin/groups/{group_id}/members",
+    response_model=list[GroupMemberResponse]
+)
+def list_group_members(
+    group_id: int,
+    db: Session = Depends(get_db),
+    admin: User = Depends(require_admin)
+):
+    # check if specialist group exists
+    group = db.get(SpecialistGroup, group_id)
+
+    if group is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Specialist group not found"
+        )
+
+    # retrieve group members
+    members = (
+        db.query(User)
+        .join(
+            GroupMembership,
+            GroupMembership.user_id == User.user_id
+        )
+        .filter(GroupMembership.group_id == group_id)
+        .order_by(User.full_name)
+        .all()
+    )
+
+    return members
