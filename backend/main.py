@@ -37,7 +37,9 @@ from schemas import (
     GroupUpdate,
     GroupResponse,
     GroupMemberCreate,
-    GroupMemberResponse
+    GroupMemberResponse,
+    CategoryUpdate,
+    AdminCategoryResponse
 )
 from models import (
     Ticket, User, Category, Priority, Status,
@@ -585,6 +587,17 @@ def admin_user_response(user: User):
         "created_at": user.created_at
     }
 
+# prepare administrator category response
+def admin_category_response(category: Category):
+    return {
+        "category_id": category.category_id,
+        "category_name": category.category_name,
+        "description": category.description,
+        "default_group_id": category.default_group_id,
+        "default_group_name": category.group.group_name,
+        "default_group_is_active": category.group.is_active,
+        "is_active": category.is_active
+    }
 
 @app.get("/tickets", response_model=list[TicketResponse])
 def list_tickets(
@@ -1659,3 +1672,229 @@ def list_group_members(
     )
 
     return members
+
+# add specialist to group
+@app.post(
+    "/admin/groups/{group_id}/members",
+    response_model=GroupMemberResponse,
+    status_code=201
+)
+def add_group_member(
+    group_id: int,
+    member_data: GroupMemberCreate,
+    db: Session = Depends(get_db),
+    admin: User = Depends(require_admin)
+):
+    # retrieve selected group
+    group = db.get(SpecialistGroup, group_id)
+
+    if group is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Specialist group not found"
+        )
+
+    # prevent adding members to inactive groups
+    if not group.is_active:
+        raise HTTPException(
+            status_code=409,
+            detail="Specialist group is inactive"
+        )
+
+    # retrieve selected user
+    specialist = db.get(User, member_data.user_id)
+
+    if specialist is None:
+        raise HTTPException(
+            status_code=404,
+            detail="User not found"
+        )
+
+    # only specialists can belong to specialist groups
+    if specialist.role.role_name != "specialist":
+        raise HTTPException(
+            status_code=409,
+            detail="Only specialists can belong to specialist groups"
+        )
+
+    # prevent adding inactive specialists
+    if not specialist.is_active:
+        raise HTTPException(
+            status_code=409,
+            detail="Specialist account is inactive"
+        )
+
+    # check if membership already exists
+    existing_membership = db.query(GroupMembership).filter_by(
+        user_id=specialist.user_id,
+        group_id=group_id
+    ).first()
+
+    if existing_membership is not None:
+        raise HTTPException(
+            status_code=409,
+            detail="Specialist is already a group member"
+        )
+
+    # create group membership
+    membership = GroupMembership(
+        user_id=specialist.user_id,
+        group_id=group_id
+    )
+
+    # save membership
+    db.add(membership)
+
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(
+            status_code=409,
+            detail="Group membership could not be created"
+        )
+
+    db.refresh(specialist)
+
+    return specialist
+
+# remove specialist from group
+@app.delete("/admin/groups/{group_id}/members/{user_id}")
+def remove_group_member(
+    group_id: int,
+    user_id: int,
+    db: Session = Depends(get_db),
+    admin: User = Depends(require_admin)
+):
+    # retrieve existing membership
+    membership = db.query(GroupMembership).filter_by(
+        user_id=user_id,
+        group_id=group_id
+    ).first()
+
+    if membership is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Group membership not found"
+        )
+
+    # check for unfinished tickets assigned to specialist
+    unfinished_ticket = (
+        db.query(Ticket)
+        .join(Ticket.status)
+        .filter(
+            Ticket.group_id == group_id,
+            Ticket.assigned_specialist_id == user_id,
+            Status.status_name.in_(
+                ["new", "assigned", "in_progress", "solved"]
+            )
+        )
+        .first()
+    )
+
+    if unfinished_ticket is not None:
+        raise HTTPException(
+            status_code=409,
+            detail="Specialist still has unfinished tickets in this group"
+        )
+
+    # remove group membership
+    db.delete(membership)
+    db.commit()
+
+    return {
+        "message": "Specialist removed from group"
+    }
+
+# retrieve all categories for administration
+@app.get(
+    "/admin/categories",
+    response_model=list[AdminCategoryResponse]
+)
+def list_admin_categories(
+    db: Session = Depends(get_db),
+    admin: User = Depends(require_admin)
+):
+    # retrieve active and inactive categories
+    categories = (
+        db.query(Category)
+        .order_by(Category.category_name)
+        .all()
+    )
+
+    return [
+        admin_category_response(category)
+        for category in categories
+    ]
+
+# update category settings and responsible group
+@app.patch(
+    "/admin/categories/{category_id}",
+    response_model=AdminCategoryResponse
+)
+def update_category(
+    category_id: int,
+    category_data: CategoryUpdate,
+    db: Session = Depends(get_db),
+    admin: User = Depends(require_admin)
+):
+    # retrieve selected category
+    category = db.get(Category, category_id)
+
+    if category is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Category not found"
+        )
+
+    # determine responsible specialist group
+    group = category.group
+
+    if category_data.default_group_id is not None:
+        group = db.get(
+            SpecialistGroup,
+            category_data.default_group_id
+        )
+
+        if group is None:
+            raise HTTPException(
+                status_code=404,
+                detail="Specialist group not found"
+            )
+
+        # prevent mapping categories to inactive groups
+        if not group.is_active:
+            raise HTTPException(
+                status_code=409,
+                detail="Specialist group is inactive"
+            )
+
+    # determine updated category activity
+    new_is_active = category.is_active
+
+    if category_data.is_active is not None:
+        new_is_active = category_data.is_active
+
+    # active categories must have an active responsible group
+    if new_is_active and not group.is_active:
+        raise HTTPException(
+            status_code=409,
+            detail="Active category requires an active specialist group"
+        )
+
+    # update category description
+    if "description" in category_data.model_fields_set:
+        category.description = category_data.description
+
+    # update responsible specialist group
+    category.group = group
+
+    # update category activity
+    category.is_active = new_is_active
+
+    # save category changes
+    db.commit()
+    db.refresh(category)
+
+    return admin_category_response(category)
+

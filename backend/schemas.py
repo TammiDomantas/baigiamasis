@@ -181,3 +181,15 @@ class GroupMemberResponse(BaseModel):
     is_active: bool
 
     model_config = ConfigDict(from_attributes=True)
+
+class CategoryUpdate(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    description: str | None = None
+    default_group_id: int | None = Field(default=None, gt=0)
+    is_active: bool | None = Field(default=None, strict=True)
+
+
+class AdminCategoryResponse(CategoryResponse):
+    is_active: bool
+    default_group_is_active: bool
