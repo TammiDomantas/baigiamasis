@@ -193,3 +193,6 @@ class CategoryUpdate(BaseModel):
 class AdminCategoryResponse(CategoryResponse):
     is_active: bool
     default_group_is_active: bool
+
+class TicketGroupUpdate(BaseModel):
+    group_id: int = Field(gt=0)

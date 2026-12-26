@@ -39,7 +39,8 @@ from schemas import (
     GroupMemberCreate,
     GroupMemberResponse,
     CategoryUpdate,
-    AdminCategoryResponse
+    AdminCategoryResponse,
+    TicketGroupUpdate
 )
 from models import (
     Ticket, User, Category, Priority, Status,
@@ -972,6 +973,120 @@ def list_ticket_specialists(
         for specialist in specialists
     ]
 
+# manually assign ticket to a specialist group
+@app.patch(
+    "/tickets/{ticket_id}/group",
+    response_model=TicketResponse
+)
+def update_ticket_group(
+    ticket_id: int,
+    group_data: TicketGroupUpdate,
+    db: Session = Depends(get_db),
+    admin: User = Depends(require_admin)
+):
+    # retrieve ticket
+    ticket = get_specific_ticket(ticket_id, db, admin)
+
+    # prevent group changes to finished tickets
+    if ticket.status.status_name in ("solved", "closed"):
+        raise HTTPException(
+            status_code=409,
+            detail="Finished tickets cannot be reassigned"
+        )
+
+    # ticket must have a confirmed category
+    if (
+        ticket.category_id is None
+        or ticket.classification_status != "completed"
+    ):
+        raise HTTPException(
+            status_code=409,
+            detail="Ticket must be classified before group assignment"
+        )
+
+    # retrieve selected active specialist group
+    group = db.query(SpecialistGroup).filter_by(
+        group_id=group_data.group_id,
+        is_active=True
+    ).first()
+
+    if group is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Specialist group not found or inactive"
+        )
+
+    # avoid unnecessary assignment changes
+    if ticket.group_id == group.group_id:
+        return ticket_response(ticket)
+
+    # store previous group
+    old_group = (
+        ticket.assigned_group.group_name
+        if ticket.assigned_group else None
+    )
+
+    # store previous assigned specialist
+    old_specialist = (
+        str(ticket.assigned_specialist_id)
+        if ticket.assigned_specialist_id is not None else None
+    )
+
+    # check specialist eligibility in the new group
+    if ticket.assigned_specialist_id is not None:
+        specialist = (
+            get_group_specialists(db, group.group_id)
+            .filter(
+                User.user_id == ticket.assigned_specialist_id
+            )
+            .first()
+        )
+
+        # remove specialist if unavailable in the new group
+        if specialist is None:
+            ticket.assigned_specialist_id = None
+
+            # reset status of unresolved tickets
+            if ticket.status.status_name in (
+                "assigned", "in_progress"
+            ):
+                change_ticket_status(
+                    db,
+                    ticket,
+                    "new"
+                )
+
+    # assign selected specialist group
+    ticket.group_id = group.group_id
+
+    # record specialist group change
+    record_ticket_history(
+        db, ticket.ticket_id,
+        "group",
+        old_group,
+        group.group_name,
+        admin.user_id,
+        "user"
+    )
+
+    # record specialist assignment change
+    record_ticket_history(
+        db, ticket.ticket_id,
+        "assigned_specialist",
+        old_specialist,
+        str(ticket.assigned_specialist_id)
+        if ticket.assigned_specialist_id is not None else None,
+        admin.user_id,
+        "user"
+    )
+
+    # save assignment changes
+    db.commit()
+    db.refresh(ticket)
+
+    return ticket_response(ticket)
+
+
 # manually assign ticket to a specialist
 @app.patch(
     "/tickets/{ticket_id}/assignment",
@@ -1897,4 +2012,3 @@ def update_category(
     db.refresh(category)
 
     return admin_category_response(category)
-
