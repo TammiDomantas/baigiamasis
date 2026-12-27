@@ -45,6 +45,21 @@ class TicketResponse(BaseModel):
     urgency: str | None
     category_name: str | None = None
     assigned_group_name: str | None = None
+    # ticket information
+    created_at: datetime
+    updated_at: datetime
+    created_by: int
+    requester_name: str
+    status_id: int
+    priority_id: int | None
+    classification_method: str | None
+
+    # original automatic processing results
+    predicted_category_id: int | None = None
+    predicted_category_name: str | None = None
+    classification_score: float | None = None
+    initial_priority_id: int | None = None
+    initial_priority_name: str | None = None
 
     model_config = {"from_attributes": True}
 

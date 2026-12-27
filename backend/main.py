@@ -40,7 +40,8 @@ from schemas import (
     GroupMemberResponse,
     CategoryUpdate,
     AdminCategoryResponse,
-    TicketGroupUpdate
+    TicketGroupUpdate,
+    StatusResponse
 )
 from models import (
     Ticket, User, Category, Priority, Status,
@@ -531,12 +532,13 @@ def create_ticket(
         db.commit()
         db.refresh(ticket)
 
-    return ticket_response(ticket)
+    return ticket_response(ticket, requester)
 
 
 # prepare ticket response
-def ticket_response(ticket: Ticket):
-    return {
+def ticket_response(ticket: Ticket, user: User):
+
+    response = {
         "id": ticket.ticket_id,
         "title": ticket.title,
         "description": ticket.description,
@@ -546,7 +548,9 @@ def ticket_response(ticket: Ticket):
         "alternative_available": ticket.alternative_available,
         "safety_risk": ticket.safety_risk,
         "status": ticket.status.status_name,
+        "status_id": ticket.status_id,
         "classification_status": ticket.classification_status,
+        "classification_method": ticket.classification_method,
         "category_id": ticket.category_id,
         "assigned_group_id": ticket.group_id,
         "assigned_specialist_id": ticket.assigned_specialist_id,
@@ -554,16 +558,44 @@ def ticket_response(ticket: Ticket):
             ticket.assigned_specialist.full_name
             if ticket.assigned_specialist else None
         ),
-        "category_name": ticket.category.category_name if ticket.category else None,
+        "category_name": (
+            ticket.category.category_name
+            if ticket.category else None
+        ),
         "assigned_group_name": (
-            ticket.assigned_group.group_name if ticket.assigned_group else None
+            ticket.assigned_group.group_name
+            if ticket.assigned_group else None
         ),
         "impact": ticket.impact,
         "urgency": ticket.urgency,
+        "priority_id": ticket.priority_id,
         "priority": (
-            ticket.priority.priority_name if ticket.priority else None
-        )
+            ticket.priority.priority_name
+            if ticket.priority else None
+        ),
+        "created_at": ticket.created_at,
+        "updated_at": ticket.updated_at,
+        "created_by": ticket.created_by,
+        "requester_name": ticket.requester.full_name
     }
+
+    # provide original automatic results to specialists and administrators
+    if user.role.role_name in ("specialist", "admin"):
+        response.update({
+            "predicted_category_id": ticket.predicted_category_id,
+            "predicted_category_name": (
+                ticket.predicted_category.category_name
+                if ticket.predicted_category else None
+            ),
+            "classification_score": ticket.classification_score,
+            "initial_priority_id": ticket.initial_priority_id,
+            "initial_priority_name": (
+                ticket.initial_priority.priority_name
+                if ticket.initial_priority else None
+            )
+        })
+
+    return response
 
 # prepare message response
 def message_response(message: Message, sender: User):
@@ -640,7 +672,7 @@ def list_tickets(
     # retrieve filtered tickets, newest first
     tickets = query.order_by(Ticket.ticket_id.desc()).all()
     
-    return [ticket_response(ticket) for ticket in tickets]
+    return [ticket_response(ticket, user) for ticket in tickets]
 
 # retrieve individual ticket
 @app.get("/tickets/{ticket_id}", response_model=TicketResponse)
@@ -653,7 +685,7 @@ def get_ticket(
         ticket_id, db, user
     )
 
-    return ticket_response(ticket)
+    return ticket_response(ticket, user)
 
 # manually classify ticket
 @app.patch(
@@ -693,6 +725,13 @@ def update_ticket_classification(
             detail="Ticket is not available for manual classification"
         )
 
+    # require priority before completing manual classification
+    if ticket.priority_id is None:
+        raise HTTPException(
+            status_code=409,
+            detail="Ticket priority must be assigned first"
+        )
+
     # find selected active category
     category = db.query(Category).filter_by(
         category_id=classification_data.category_id,
@@ -717,7 +756,7 @@ def update_ticket_classification(
         ticket.classification_status == "completed"
         and ticket.category_id == category.category_id
     ):
-        return ticket_response(ticket)
+        return ticket_response(ticket, user)
 
     # store previous classification values
     old_category = (
@@ -819,25 +858,23 @@ def update_ticket_classification(
     db.commit()
     db.refresh(ticket)
 
-    return ticket_response(ticket)
+    return ticket_response(ticket, user)
 
 # retrieve available categories
 @app.get("/categories", response_model=list[CategoryResponse])
 def list_categories(
+    include_inactive: bool = False,
     db: Session = Depends(get_db),
     user: User = Depends(require_specialist_or_admin)
 ):
     # retrieve active categories with active specialist groups
-    categories = (
-        db.query(Category)
-        .join(Category.group)
-        .filter(
+    query = db.query(Category).join(Category.group)
+    if not include_inactive:
+        query = query.filter(
             Category.is_active == True,
             SpecialistGroup.is_active == True
         )
-        .order_by(Category.category_name)
-        .all()
-    )
+    categories = query.order_by(Category.category_name).all()
 
     # prepare category response
     return [
@@ -854,16 +891,16 @@ def list_categories(
 # retrieve available priorities
 @app.get("/priorities", response_model=list[PriorityResponse])
 def list_priorities(
+    include_inactive: bool = False,
     db: Session = Depends(get_db),
     user: User = Depends(require_specialist_or_admin)
 ):
     # retrieve active priorities
-    priorities = (
-        db.query(Priority)
-        .filter(Priority.is_active == True)
-        .order_by(Priority.level)
-        .all()
-    )
+    query = db.query(Priority)
+    if not include_inactive:
+        query = query.filter(Priority.is_active == True)
+    priorities = query.order_by(Priority.level).all()
+    
     return [
         {
             "priority_id": priority.priority_id,
@@ -886,6 +923,13 @@ def update_ticket_priority(
 ):
     # retrieve ticket
     ticket = get_specific_ticket(ticket_id, db, user)
+
+    # prevent changes during automatic processing
+    if ticket.classification_status == "pending":
+        raise HTTPException(
+            status_code=409,
+            detail="Ticket is still being processed"
+        )
 
     # prevent priority changes to finished tickets
     if ticket.status.status_name in ("solved", "closed"):
@@ -914,7 +958,7 @@ def update_ticket_priority(
 
     # check if selected priority is already assigned
     if ticket.priority_id == priority.priority_id:
-        return ticket_response(ticket)
+        return ticket_response(ticket, user)
 
     # store previous priority
     old_priority = (
@@ -939,7 +983,7 @@ def update_ticket_priority(
     db.commit()
     db.refresh(ticket)
 
-    return ticket_response(ticket)
+    return ticket_response(ticket, user)
 
 # retrieve specialists available for ticket assignment
 @app.get(
@@ -1018,7 +1062,7 @@ def update_ticket_group(
 
     # avoid unnecessary assignment changes
     if ticket.group_id == group.group_id:
-        return ticket_response(ticket)
+        return ticket_response(ticket, admin)
 
     # store previous group
     old_group = (
@@ -1084,7 +1128,7 @@ def update_ticket_group(
     db.commit()
     db.refresh(ticket)
 
-    return ticket_response(ticket)
+    return ticket_response(ticket, admin)
 
 
 # manually assign ticket to a specialist
@@ -1100,6 +1144,17 @@ def update_ticket_assignment(
 ):
     # retrieve ticket and verify access
     ticket = get_specific_ticket(ticket_id, db, user)
+
+    # check if ticket processing is complete
+    if (
+        ticket.classification_status != "completed"
+        or ticket.category_id is None
+        or ticket.priority_id is None
+    ):
+        raise HTTPException(
+            status_code=409,
+            detail="Ticket processing must be completed before assignment"
+        )
 
     # check current ticket status
     old_status = ticket.status.status_name
@@ -1135,7 +1190,7 @@ def update_ticket_assignment(
 
     # check if specialist is already assigned
     if ticket.assigned_specialist_id == specialist.user_id:
-        return ticket_response(ticket)
+        return ticket_response(ticket, user)
 
     # store previous specialist
     old_specialist = (
@@ -1170,7 +1225,7 @@ def update_ticket_assignment(
     db.commit()
     db.refresh(ticket)
 
-    return ticket_response(ticket)
+    return ticket_response(ticket, user)
 
 # manually change ticket status
 @app.patch(
@@ -1267,7 +1322,7 @@ def update_ticket_status(
     db.commit()
     db.refresh(ticket)
 
-    return ticket_response(ticket)
+    return ticket_response(ticket, user)
 
 
 # retrieve ticket change history
@@ -2012,3 +2067,62 @@ def update_category(
     db.refresh(category)
 
     return admin_category_response(category)
+
+# retrieve available ticket statuses
+@app.get("/statuses", response_model=list[StatusResponse])
+def list_statuses(
+    db: Session = Depends(get_db),
+    user: User = Depends(require_specialist_or_admin)
+):
+    statuses = (
+        db.query(Status)
+        .filter(
+            Status.status_name.in_([
+                "new",
+                "assigned",
+                "in_progress",
+                "solved",
+                "closed"
+            ])
+        )
+        .order_by(Status.status_id)
+        .all()
+    )
+
+    return statuses
+
+# retrieve specialists for ticket filtering
+@app.get("/specialists", response_model=list[SpecialistResponse])
+def list_filter_specialists(
+    group_id: int | None = None,
+    db: Session = Depends(get_db),
+    user: User = Depends(require_specialist_or_admin)
+):
+    # retrieve accessible tickets
+    query = build_tickets_query(db, user)
+
+    # optionally filter by responsible group
+    if group_id is not None:
+        query = query.filter(Ticket.group_id == group_id)
+
+    # retrieve IDs of specialists assigned to accessible tickets
+    specialist_ids = (
+        query.filter(Ticket.assigned_specialist_id.is_not(None))
+        .with_entities(Ticket.assigned_specialist_id)
+    )
+
+    specialists = (
+        db.query(User)
+        .filter(User.user_id.in_(specialist_ids))
+        .order_by(User.full_name)
+        .all()
+    )
+
+    return [
+        {
+            "user_id": specialist.user_id,
+            "full_name": specialist.full_name
+        }
+        for specialist in specialists
+    ]
+
