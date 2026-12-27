@@ -211,3 +211,9 @@ class AdminCategoryResponse(CategoryResponse):
 
 class TicketGroupUpdate(BaseModel):
     group_id: int = Field(gt=0)
+
+class StatusResponse(BaseModel):
+    status_id: int
+    status_name: str
+
+    model_config = ConfigDict(from_attributes=True)

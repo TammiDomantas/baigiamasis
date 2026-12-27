@@ -1,0 +1,1002 @@
+import logging
+from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy.orm import Session
+from classifier import classify_ticket
+from priority import calculate_priority
+from dependencies import (
+    get_db, get_current_user, require_employee,
+    require_admin, require_specialist_or_admin
+)
+from models import (
+    Ticket, User, Category, Priority, Status, SpecialistGroup,
+    TicketHistory, Message
+)
+from schemas import (
+    TicketCreate, TicketResponse, TicketClassificationUpdate,
+    TicketPriorityUpdate, TicketAssignmentUpdate, SpecialistResponse,
+    TicketStatusUpdate, TicketHistoryResponse, MessageCreate,
+    MessageResponse, TicketGroupUpdate
+)
+from ticket_service import (
+    build_tickets_query, get_specific_ticket, get_group_specialists,
+    record_ticket_history, change_ticket_status, ticket_response,
+    message_response
+)
+
+router = APIRouter()
+logger = logging.getLogger(__name__)
+
+
+@router.post(
+    "/tickets",
+    response_model=TicketResponse,
+    status_code=201
+)
+
+def create_ticket(
+    ticket_data: TicketCreate,
+    db: Session = Depends(get_db),
+    requester: User = Depends(require_employee)
+):
+    # find initial ticket status
+    status = db.query(Status).filter_by(
+        status_name="new"
+    ).first()
+
+    if status is None:
+        raise HTTPException(
+            status_code=500,
+            detail="Initial ticket status not found"
+        )
+
+    # save ticket before classification
+    ticket = Ticket(
+        title=ticket_data.title,
+        description=ticket_data.description,
+        location=ticket_data.location,
+        affected_scope=ticket_data.affected_scope,
+        work_continuity=ticket_data.work_continuity,
+        alternative_available=ticket_data.alternative_available,
+        safety_risk=ticket_data.safety_risk,
+        created_by=requester.user_id,
+        status_id=status.status_id,
+        classification_status="pending"
+    )
+
+    db.add(ticket)
+    db.flush()
+    # record ticket creation
+    record_ticket_history(
+        db, ticket.ticket_id,
+        "status",
+        None,
+        status.status_name,
+        requester.user_id,
+        "user"
+    )
+
+    db.commit()
+    db.refresh(ticket)
+
+    ticket_id = ticket.ticket_id
+
+    # automatically process ticket
+    try:
+        # calculate impact, urgency and priority
+        impact, urgency, priority = calculate_priority(
+            ticket.affected_scope,
+            ticket.work_continuity,
+            ticket.alternative_available,
+            ticket.safety_risk
+        )
+
+        # find calculated priority in database
+        priority_record = db.query(Priority).filter_by(
+            priority_name=priority,
+            is_active=True
+        ).first()
+
+        if priority_record is None:
+            raise ValueError("Calculated priority not found or inactive")
+
+        ticket.impact = impact
+        ticket.urgency = urgency
+        ticket.priority_id = priority_record.priority_id
+        ticket.initial_priority_id = priority_record.priority_id
+
+        # record calculated impact
+        record_ticket_history(
+            db, ticket_id,
+            "impact",
+            None,
+            impact
+        )
+
+        # record calculated urgency
+        record_ticket_history(
+            db, ticket_id,
+            "urgency",
+            None,
+            urgency
+        )
+
+        # record calculated priority
+        record_ticket_history(
+            db, ticket_id,
+            "priority",
+            None,
+            priority_record.priority_name
+        )
+
+        # save priority results
+        db.commit()
+
+        # determine category and classification reliability
+        predicted_category, score, reliable = classify_ticket(
+            ticket.title,
+            ticket.description
+        )
+
+        # log classification results
+        logger.info(
+            "Ticket %s: predicted category=%s, score=%.4f, reliable=%s",
+            ticket_id,
+            predicted_category,
+            score,
+            reliable
+        )
+
+        # find predicted category in database
+        category = db.query(Category).filter_by(
+            category_name=predicted_category
+        ).first()
+
+        # save original classification results
+        ticket.classification_score = score
+        ticket.predicted_category_id = (
+            category.category_id if category else None
+        )
+
+        # check if classification reliable and available
+        if (
+            reliable
+            and category is not None
+            and category.is_active
+            and category.group is not None
+            and category.group.is_active
+        ):
+            # assign category and specialist group
+            ticket.category_id = category.category_id
+            ticket.group_id = category.default_group_id
+            ticket.classification_status = "completed"
+            ticket.classification_method = "ml"
+            # record automatic category assignment
+            record_ticket_history(
+                db, ticket_id,
+                "category",
+                None,
+                category.category_name
+            )
+            # record automatic specialist group assignment
+            record_ticket_history(
+                db, ticket_id,
+                "group",
+                None,
+                category.group.group_name
+            )
+            # record classification method
+            record_ticket_history(
+                db, ticket_id,
+                "classification_method",
+                None,
+                "ml"
+            )
+
+        else:
+            # if unreliable or unavailable, leave for manual review
+            ticket.category_id = None
+            ticket.group_id = None
+            ticket.classification_status = "manual_review"
+            ticket.classification_method = None
+
+
+        # record classification status
+        record_ticket_history(
+            db, ticket_id,
+            "classification_status",
+            "pending",
+            ticket.classification_status
+        )
+        # save results
+        db.commit()
+        db.refresh(ticket)
+
+    except Exception:
+        logger.exception("Automatic processing failed for ticket %s", ticket_id)
+
+        db.rollback()
+
+        # keep the saved ticket for manual review
+        ticket = db.get(Ticket, ticket_id)
+        old_classification_status = ticket.classification_status
+        ticket.classification_status = "manual_review"
+
+        # record classification status change
+        record_ticket_history(
+            db, ticket_id,
+            "classification_status",
+            old_classification_status,
+            ticket.classification_status
+        )
+        db.commit()
+        db.refresh(ticket)
+
+    return ticket_response(ticket, requester)
+
+
+@router.get("/tickets", response_model=list[TicketResponse])
+def list_tickets(
+    category_id: int | None = None,
+    priority_id: int | None = None,
+    status_id: int | None = None,
+    group_id: int | None = None,
+    specialist_id: int | None = None,
+    classification_status: str | None = None,
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user)
+):
+    # retrieve tickets accessible to authenticated user
+    query = build_tickets_query(db, user)
+
+    # filter by category
+    if category_id is not None:
+        query = query.filter(Ticket.category_id == category_id)
+    # filter by priority
+    if priority_id is not None:
+        query = query.filter(Ticket.priority_id == priority_id)
+    # filter by status
+    if status_id is not None:
+        query = query.filter(Ticket.status_id == status_id)
+    # filter by responsible specialist group
+    if group_id is not None:
+        query = query.filter(Ticket.group_id == group_id)
+    # filter by assigned specialist
+    if specialist_id is not None:
+        query = query.filter(
+            Ticket.assigned_specialist_id == specialist_id
+        )
+    # filter by classification status
+    if classification_status is not None:
+        query = query.filter(
+            Ticket.classification_status == classification_status
+        )
+
+    # retrieve filtered tickets, newest first
+    tickets = query.order_by(Ticket.ticket_id.desc()).all()
+    
+    return [ticket_response(ticket, user) for ticket in tickets]
+
+
+# retrieve individual ticket
+@router.get("/tickets/{ticket_id}", response_model=TicketResponse)
+def get_ticket(
+    ticket_id: int,
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user)
+):
+    ticket = get_specific_ticket(
+        ticket_id, db, user
+    )
+
+    return ticket_response(ticket, user)
+
+
+# manually classify ticket
+@router.patch(
+    "/tickets/{ticket_id}/classification",
+    response_model=TicketResponse
+)
+def update_ticket_classification(
+    ticket_id: int,
+    classification_data: TicketClassificationUpdate,
+    db: Session = Depends(get_db),
+    user: User = Depends(require_specialist_or_admin)
+):
+    # retrieve ticket
+    ticket = get_specific_ticket(ticket_id, db, user)
+
+    # prevent classification changes to finished tickets
+    if ticket.status.status_name in ("solved", "closed"):
+        raise HTTPException(
+            status_code=409,
+            detail="Finished tickets cannot be reclassified"
+        )
+
+    # only administrators can manually classify unclassified tickets
+    if (
+        ticket.classification_status == "manual_review"
+        and user.role.role_name != "admin"
+    ):
+        raise HTTPException(
+            status_code=403,
+            detail="Manual classification requires administrator access"
+        )
+
+    # check if ticket requires manual classification
+    if ticket.classification_status not in ("manual_review", "completed"):
+        raise HTTPException(
+            status_code=409,
+            detail="Ticket is not available for manual classification"
+        )
+
+    # require priority before completing manual classification
+    if ticket.priority_id is None:
+        raise HTTPException(
+            status_code=409,
+            detail="Ticket priority must be assigned first"
+        )
+
+    # find selected active category
+    category = db.query(Category).filter_by(
+        category_id=classification_data.category_id,
+        is_active=True
+    ).first()
+
+    if category is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Category not found or inactive"
+        )
+
+    # check if responsible specialist group is available
+    if category.group is None or not category.group.is_active:
+        raise HTTPException(
+            status_code=400,
+            detail="Specialist group unavailable"
+        )
+
+    # check if selected category is already assigned
+    if (
+        ticket.classification_status == "completed"
+        and ticket.category_id == category.category_id
+    ):
+        return ticket_response(ticket, user)
+
+    # store previous classification values
+    old_category = (
+        ticket.category.category_name if ticket.category else None
+    )
+
+    old_group = (
+        ticket.assigned_group.group_name
+        if ticket.assigned_group else None
+    )
+
+    old_method = ticket.classification_method
+    old_classification_status = ticket.classification_status
+
+    old_specialist = (
+        str(ticket.assigned_specialist_id)
+        if ticket.assigned_specialist_id is not None else None
+    )
+
+    # check specialist eligibility if responsible group changes
+    if (
+        ticket.group_id != category.default_group_id
+        and ticket.assigned_specialist_id is not None
+    ):
+        specialist = (
+            get_group_specialists(db, category.default_group_id)
+            .filter(User.user_id == ticket.assigned_specialist_id)
+            .first()
+        )
+        # remove specialist if unavailable in the new group
+        if specialist is None:
+            ticket.assigned_specialist_id = None
+            # reset status of unresolved tickets
+            if ticket.status.status_name in ("assigned", "in_progress"):
+                change_ticket_status(
+                    db,
+                    ticket,
+                    "new"
+                )
+
+    # manually assign category and specialist group
+    ticket.category_id = category.category_id
+    ticket.group_id = category.default_group_id
+    ticket.classification_status = "completed"
+    ticket.classification_method = "manual"
+
+    # record category change
+    record_ticket_history(
+        db, ticket.ticket_id,
+        "category",
+        old_category,
+        category.category_name,
+        user.user_id,
+        "user"
+    )
+
+    # record specialist group change
+    record_ticket_history(
+        db, ticket.ticket_id,
+        "group",
+        old_group,
+        category.group.group_name,
+        user.user_id,
+        "user"
+    )
+
+    # record classification method change
+    record_ticket_history(
+        db, ticket.ticket_id,
+        "classification_method",
+        old_method,
+        ticket.classification_method,
+        user.user_id,
+        "user"
+    )
+
+    # record classification status change
+    record_ticket_history(
+        db, ticket.ticket_id,
+        "classification_status",
+        old_classification_status,
+        ticket.classification_status,
+        user.user_id,
+        "user"
+    )
+
+    # record specialist assignment change
+    record_ticket_history(
+        db, ticket.ticket_id,
+        "assigned_specialist",
+        old_specialist,
+        str(ticket.assigned_specialist_id)
+        if ticket.assigned_specialist_id is not None else None,
+        user.user_id,
+        "user"
+    )
+
+    # save classification results
+    db.commit()
+    db.refresh(ticket)
+
+    return ticket_response(ticket, user)
+
+
+# manually adjust ticket priority
+@router.patch(
+    "/tickets/{ticket_id}/priority",
+    response_model=TicketResponse
+)
+def update_ticket_priority(
+    ticket_id: int,
+    priority_data: TicketPriorityUpdate,
+    db: Session = Depends(get_db),
+    user: User = Depends(require_specialist_or_admin)
+):
+    # retrieve ticket
+    ticket = get_specific_ticket(ticket_id, db, user)
+
+    # prevent changes during automatic processing
+    if ticket.classification_status == "pending":
+        raise HTTPException(
+            status_code=409,
+            detail="Ticket is still being processed"
+        )
+
+    # prevent priority changes to finished tickets
+    if ticket.status.status_name in ("solved", "closed"):
+        raise HTTPException(
+            status_code=409,
+            detail="Finished ticket priority cannot be changed"
+        )
+    
+    # find selected active priority
+    priority = db.query(Priority).filter_by(
+        priority_id=priority_data.priority_id,
+        is_active=True
+    ).first()
+    if priority is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Priority not found or inactive"
+        )
+    
+    # prevent lowering priority of safety-related tickets
+    if ticket.safety_risk and priority.priority_name != "critical":
+        raise HTTPException(
+            status_code=409,
+            detail="Safety-related tickets require critical priority"
+        )
+
+    # check if selected priority is already assigned
+    if ticket.priority_id == priority.priority_id:
+        return ticket_response(ticket, user)
+
+    # store previous priority
+    old_priority = (
+        ticket.priority.priority_name
+        if ticket.priority else None
+    )
+
+    # update current priority
+    ticket.priority_id = priority.priority_id
+
+    # record priority change
+    record_ticket_history(
+        db, ticket.ticket_id,
+        "priority",
+        old_priority,
+        priority.priority_name,
+        user.user_id,
+        "user"
+    )
+
+    # save changes
+    db.commit()
+    db.refresh(ticket)
+
+    return ticket_response(ticket, user)
+
+
+# retrieve specialists available for ticket assignment
+@router.get(
+    "/tickets/{ticket_id}/specialists",
+    response_model=list[SpecialistResponse]
+)
+def list_ticket_specialists(
+    ticket_id: int,
+    db: Session = Depends(get_db),
+    user: User = Depends(require_specialist_or_admin)
+):
+    # retrieve ticket and verify access
+    ticket = get_specific_ticket(ticket_id, db, user)
+
+    # check if ticket has an assigned group
+    if ticket.group_id is None:
+        return []
+
+    # retrieve eligible specialists
+    specialists = (
+        get_group_specialists(db, ticket.group_id)
+        .order_by(User.full_name)
+        .all()
+    )
+
+    return [
+        {
+            "user_id": specialist.user_id,
+            "full_name": specialist.full_name
+        }
+        for specialist in specialists
+    ]
+
+
+# manually assign ticket to a specialist group
+@router.patch(
+    "/tickets/{ticket_id}/group",
+    response_model=TicketResponse
+)
+def update_ticket_group(
+    ticket_id: int,
+    group_data: TicketGroupUpdate,
+    db: Session = Depends(get_db),
+    admin: User = Depends(require_admin)
+):
+    # retrieve ticket
+    ticket = get_specific_ticket(ticket_id, db, admin)
+
+    # prevent group changes to finished tickets
+    if ticket.status.status_name in ("solved", "closed"):
+        raise HTTPException(
+            status_code=409,
+            detail="Finished tickets cannot be reassigned"
+        )
+
+    # ticket must have a confirmed category
+    if (
+        ticket.category_id is None
+        or ticket.classification_status != "completed"
+    ):
+        raise HTTPException(
+            status_code=409,
+            detail="Ticket must be classified before group assignment"
+        )
+
+    # retrieve selected active specialist group
+    group = db.query(SpecialistGroup).filter_by(
+        group_id=group_data.group_id,
+        is_active=True
+    ).first()
+
+    if group is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Specialist group not found or inactive"
+        )
+
+    # avoid unnecessary assignment changes
+    if ticket.group_id == group.group_id:
+        return ticket_response(ticket, admin)
+
+    # store previous group
+    old_group = (
+        ticket.assigned_group.group_name
+        if ticket.assigned_group else None
+    )
+
+    # store previous assigned specialist
+    old_specialist = (
+        str(ticket.assigned_specialist_id)
+        if ticket.assigned_specialist_id is not None else None
+    )
+
+    # check specialist eligibility in the new group
+    if ticket.assigned_specialist_id is not None:
+        specialist = (
+            get_group_specialists(db, group.group_id)
+            .filter(
+                User.user_id == ticket.assigned_specialist_id
+            )
+            .first()
+        )
+
+        # remove specialist if unavailable in the new group
+        if specialist is None:
+            ticket.assigned_specialist_id = None
+
+            # reset status of unresolved tickets
+            if ticket.status.status_name in (
+                "assigned", "in_progress"
+            ):
+                change_ticket_status(
+                    db,
+                    ticket,
+                    "new"
+                )
+
+    # assign selected specialist group
+    ticket.group_id = group.group_id
+
+    # record specialist group change
+    record_ticket_history(
+        db, ticket.ticket_id,
+        "group",
+        old_group,
+        group.group_name,
+        admin.user_id,
+        "user"
+    )
+
+    # record specialist assignment change
+    record_ticket_history(
+        db, ticket.ticket_id,
+        "assigned_specialist",
+        old_specialist,
+        str(ticket.assigned_specialist_id)
+        if ticket.assigned_specialist_id is not None else None,
+        admin.user_id,
+        "user"
+    )
+
+    # save assignment changes
+    db.commit()
+    db.refresh(ticket)
+
+    return ticket_response(ticket, admin)
+
+
+# manually assign ticket to a specialist
+@router.patch(
+    "/tickets/{ticket_id}/assignment",
+    response_model=TicketResponse
+)
+def update_ticket_assignment(
+    ticket_id: int,
+    assignment_data: TicketAssignmentUpdate,
+    db: Session = Depends(get_db),
+    user: User = Depends(require_specialist_or_admin)
+):
+    # retrieve ticket and verify access
+    ticket = get_specific_ticket(ticket_id, db, user)
+
+    # check if ticket processing is complete
+    if (
+        ticket.classification_status != "completed"
+        or ticket.category_id is None
+        or ticket.priority_id is None
+    ):
+        raise HTTPException(
+            status_code=409,
+            detail="Ticket processing must be completed before assignment"
+        )
+
+    # check current ticket status
+    old_status = ticket.status.status_name
+
+    if old_status not in ("new", "assigned", "in_progress"):
+        raise HTTPException(
+            status_code=409,
+            detail="Ticket is not available for assignment"
+        )
+
+    # check if ticket has an active specialist group
+    if (
+        ticket.assigned_group is None
+        or not ticket.assigned_group.is_active
+    ):
+        raise HTTPException(
+            status_code=409,
+            detail="Ticket has no active specialist group"
+        )
+
+    # find selected specialist in responsible group
+    specialist = (
+        get_group_specialists(db, ticket.group_id)
+        .filter(User.user_id == assignment_data.specialist_id)
+        .first()
+    )
+
+    if specialist is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Specialist unavailable in responsible group"
+        )
+
+    # check if specialist is already assigned
+    if ticket.assigned_specialist_id == specialist.user_id:
+        return ticket_response(ticket, user)
+
+    # store previous specialist
+    old_specialist = (
+        str(ticket.assigned_specialist_id)
+        if ticket.assigned_specialist_id is not None else None
+    )
+
+    # change status when assigning a new ticket
+    if old_status == "new":
+        change_ticket_status(
+            db,
+            ticket,
+            "assigned",
+            user.user_id,
+            "user"
+        )
+
+    # assign selected specialist
+    ticket.assigned_specialist_id = specialist.user_id
+
+    # record specialist assignment
+    record_ticket_history(
+        db, ticket.ticket_id,
+        "assigned_specialist",
+        old_specialist,
+        str(specialist.user_id),
+        user.user_id,
+        "user"
+    )
+
+    # save assignment and status changes
+    db.commit()
+    db.refresh(ticket)
+
+    return ticket_response(ticket, user)
+
+
+# manually change ticket status
+@router.patch(
+    "/tickets/{ticket_id}/status",
+    response_model=TicketResponse
+)
+def update_ticket_status(
+    ticket_id: int,
+    status_data: TicketStatusUpdate,
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user)
+):
+    # retrieve ticket and verify access
+    ticket = get_specific_ticket(ticket_id, db, user)
+
+    current_status = ticket.status.status_name
+    new_status = status_data.status
+    role = user.role.role_name
+
+    # prevent changes to closed tickets
+    if current_status == "closed":
+        raise HTTPException(
+            status_code=409,
+            detail="Closed tickets cannot be reopened"
+        )
+
+    # check if user is the assigned specialist
+    is_assigned_specialist = (
+        role == "specialist"
+        and ticket.assigned_specialist_id == user.user_id
+    )
+
+    # check if user is the ticket requester
+    is_requester = (
+        role == "user"
+        and ticket.created_by == user.user_id
+    )
+
+    # define allowed manual status transitions
+    allowed_transitions = {
+        ("assigned", "in_progress"),
+        ("in_progress", "solved"),
+        ("solved", "closed"),
+        ("solved", "in_progress")
+    }
+
+    # validate status transition
+    if (current_status, new_status) not in allowed_transitions:
+        raise HTTPException(
+            status_code=409,
+            detail="Invalid ticket status transition"
+        )
+
+    # only assigned specialist can start or resolve ticket
+    if current_status in ("assigned", "in_progress"):
+        if not is_assigned_specialist:
+            raise HTTPException(
+                status_code=403,
+                detail="Assigned specialist access required"
+            )
+
+    # only requester or administrator can close or reopen
+    elif current_status == "solved":
+        if not (is_requester or role == "admin"):
+            raise HTTPException(
+                status_code=403,
+                detail="Requester or administrator access required"
+            )
+
+    # reopened tickets must have an eligible specialist
+    if current_status == "solved" and new_status == "in_progress":
+        if (
+            ticket.group_id is None
+            or ticket.assigned_specialist_id is None
+            or get_group_specialists(db, ticket.group_id)
+            .filter(User.user_id == ticket.assigned_specialist_id)
+            .first() is None
+        ):
+            raise HTTPException(
+                status_code=409,
+                detail="Ticket has no eligible assigned specialist"
+            )
+
+    # change status and record history
+    change_ticket_status(
+        db,
+        ticket,
+        new_status,
+        user.user_id,
+        "user"
+    )
+
+    # save changes
+    db.commit()
+    db.refresh(ticket)
+
+    return ticket_response(ticket, user)
+
+
+# retrieve ticket change history
+@router.get(
+    "/tickets/{ticket_id}/history",
+    response_model=list[TicketHistoryResponse]
+)
+def get_ticket_history(
+    ticket_id: int,
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user)
+):
+    # retrieve ticket and verify access
+    ticket = get_specific_ticket(ticket_id, db, user)
+
+    # retrieve ticket history in chronological order
+    history = (
+        db.query(TicketHistory)
+        .filter(TicketHistory.ticket_id == ticket.ticket_id)
+        .order_by(
+            TicketHistory.changed_at.asc(),
+            TicketHistory.history_id.asc()
+        )
+        .all()
+    )
+
+    # prepare history response
+    return [
+        {
+            "history_id": entry.history_id,
+            "change_type": entry.change_type,
+            "change_source": entry.change_source,
+            "changed_by": entry.changed_by,
+            "changed_by_name": (
+                entry.changed_by_user.full_name
+                if entry.changed_by_user else None
+            ),
+            "old_value": entry.old_value,
+            "new_value": entry.new_value,
+            "changed_at": entry.changed_at
+        }
+        for entry in history
+    ]
+
+
+# retrieve messages associated with a ticket
+@router.get(
+    "/tickets/{ticket_id}/messages",
+    response_model=list[MessageResponse]
+)
+def get_ticket_messages(
+    ticket_id: int,
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user)
+):
+    # retrieve ticket and verify access
+    ticket = get_specific_ticket(ticket_id, db, user)
+
+    # retrieve messages and their senders
+    messages = (
+        db.query(Message, User)
+        .join(User, Message.sender_id == User.user_id)
+        .filter(Message.ticket_id == ticket.ticket_id)
+        .order_by(
+            Message.created_at.asc(),
+            Message.message_id.asc()
+        )
+        .all()
+    )
+
+    # prepare message responses
+    return [
+        message_response(message, sender)
+        for message, sender in messages
+    ]
+
+
+# send a message associated with a ticket
+@router.post(
+    "/tickets/{ticket_id}/messages",
+    response_model=MessageResponse,
+    status_code=201
+)
+def create_ticket_message(
+    ticket_id: int,
+    message_data: MessageCreate,
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user)
+):
+    # only employees and specialists can send messages
+    if user.role.role_name not in ("user", "specialist"):
+        raise HTTPException(
+            status_code=403,
+            detail="Message submission access denied"
+        )
+
+    # retrieve ticket and verify access
+    ticket = get_specific_ticket(ticket_id, db, user)
+
+    # prevent sending messages to closed tickets
+    if ticket.status.status_name == "closed":
+        raise HTTPException(
+            status_code=409,
+            detail="Cannot send messages to closed tickets"
+        )
+
+    # create message
+    message = Message(
+        ticket_id=ticket.ticket_id,
+        sender_id=user.user_id,
+        message_text=message_data.message_text
+    )
+
+    # save message
+    db.add(message)
+    db.commit()
+    db.refresh(message)
+
+    return message_response(message, user)
