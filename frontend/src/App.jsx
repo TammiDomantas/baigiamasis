@@ -6,12 +6,17 @@ import {
   saveToken,
   removeToken,
 } from './api'
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+  Navigate,
+} from 'react-router-dom'
 
-const roleNames = {
-  user: 'Darbuotojas',
-  specialist: 'Specialistas',
-  admin: 'Administratorius',
-}
+import AppLayout from './components/AppLayout'
+import TicketListPage from './pages/TicketListPage'
+import NewTicketPage from './pages/NewTicketPage'
+import TicketDetailsPage from './pages/TicketDetailsPage'
 
 export default function App() {
   const [user, setUser] = useState(null)
@@ -96,15 +101,56 @@ export default function App() {
     )
   }
 
-  return (
-    <main className="dashboard">
-      <h1>Sveiki, {user.full_name}</h1>
-      <p>El. paštas: {user.email}</p>
-      <p>Rolė: {roleNames[user.role]}</p>
+return (
+  <BrowserRouter>
+    <Routes>
+      <Route
+        element={
+          <AppLayout
+            user={user}
+            onLogout={handleLogout}
+          />
+        }
+      >
+        <Route
+          path="/tickets"
+          element={
+            <TicketListPage key="tickets" user={user} />
+          }
+        />
 
-      <button onClick={handleLogout}>
-        Atsijungti
-      </button>
-    </main>
-  )
+        <Route
+          path="/tickets/:ticketId"
+          element={<TicketDetailsPage user={user} />}
+        />
+
+
+        {user.role === 'admin' && (
+          <Route
+            path="/manual-review"
+            element={
+              <TicketListPage
+                key="manual-review"
+                user={user}
+                manualReview
+              />
+            }
+          />
+        )}
+
+        {user.role === 'user' && (
+          <Route
+            path="/tickets/new"
+            element={<NewTicketPage />}
+          />
+        )}
+
+        <Route
+          path="*"
+          element={<Navigate to="/tickets" replace />}
+        />
+      </Route>
+    </Routes>
+  </BrowserRouter>
+)
 }
