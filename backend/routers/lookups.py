@@ -1,9 +1,14 @@
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
-
 from dependencies import get_db, require_specialist_or_admin
-from models import Category, Priority, Status, SpecialistGroup, Ticket, User
-from schemas import CategoryResponse, PriorityResponse, StatusResponse, SpecialistResponse
+from models import (
+    Category, Priority, Status, SpecialistGroup,
+    Ticket, User, GroupMembership
+)
+from schemas import (
+    CategoryResponse, PriorityResponse,
+    StatusResponse, SpecialistResponse, GroupResponse
+)
 from ticket_service import build_tickets_query
 
 router = APIRouter()
@@ -119,3 +124,23 @@ def list_filter_specialists(
         }
         for specialist in specialists
     ]
+
+# retrieve specialist groups for ticket filtering
+@router.get("/groups", response_model=list[GroupResponse])
+def list_filter_groups(
+    db: Session = Depends(get_db),
+    user: User = Depends(require_specialist_or_admin)
+):
+    query = db.query(SpecialistGroup)
+
+    # specialists can only access their active groups
+    if user.role.role_name == "specialist":
+        query = query.join(
+            GroupMembership,
+            GroupMembership.group_id == SpecialistGroup.group_id
+        ).filter(
+            GroupMembership.user_id == user.user_id,
+            SpecialistGroup.is_active == True
+        )
+
+    return query.order_by(SpecialistGroup.group_name).all()
