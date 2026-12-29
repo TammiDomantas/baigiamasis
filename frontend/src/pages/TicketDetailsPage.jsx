@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import { apiRequest } from '../api'
 import TicketMessages from '../components/TicketMessages'
 import TicketHistory from '../components/TicketHistory'
-
+import TicketWorkflow from '../components/TicketWorkflow'
 
 import {
   statusLabels,
@@ -44,6 +44,7 @@ function TicketDetails({ ticketId, user }) {
   const [error, setError] = useState('')
 
   const canManage = ['specialist', 'admin'].includes(user.role)
+  const [historyVersion, setHistoryVersion] = useState(0)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -69,6 +70,11 @@ function TicketDetails({ ticketId, user }) {
 
     return () => controller.abort()
   }, [ticketId])
+
+  function handleTicketUpdate(updatedTicket) {
+    setTicket(updatedTicket)
+    setHistoryVersion((previous) => previous + 1)
+  }
 
   if (loading) {
     return <p>Kraunama užklausa...</p>
@@ -216,12 +222,23 @@ function TicketDetails({ ticketId, user }) {
           </dl>
         </div>
       )}
+
+      <TicketWorkflow
+        key={historyVersion}
+        ticket={ticket}
+        user={user}
+        onUpdate={handleTicketUpdate}
+      />
+
       <TicketMessages
         ticket={ticket}
         user={user}
       />
 
-      <TicketHistory ticketId={ticket.id} />
+      <TicketHistory
+        key={historyVersion}
+        ticketId={ticket.id}
+      />
     </section>
   )
 }

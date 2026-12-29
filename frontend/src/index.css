@@ -436,3 +436,15 @@ select:focus {
   color: #64748b;
   font-size: 14px;
 }
+
+.workflow-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.detail-card form + .workflow-actions {
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid #e2e8f0;
+}
