@@ -1,22 +1,22 @@
 import { useEffect, useState } from 'react'
-import LoginPage from './pages/LoginPage'
-import {
-  apiRequest,
-  getToken,
-  saveToken,
-  removeToken,
-} from './api'
 import {
   BrowserRouter,
   Routes,
   Route,
   Navigate,
 } from 'react-router-dom'
-
+import {
+  apiRequest,
+  getToken,
+  saveToken,
+  removeToken,
+} from './api'
 import AppLayout from './components/AppLayout'
+import LoginPage from './pages/LoginPage'
 import TicketListPage from './pages/TicketListPage'
 import NewTicketPage from './pages/NewTicketPage'
 import TicketDetailsPage from './pages/TicketDetailsPage'
+import AdminUsersPage from './pages/AdminUsersPage'
 
 export default function App() {
   const [user, setUser] = useState(null)
@@ -101,55 +101,72 @@ export default function App() {
     )
   }
 
-return (
-  <BrowserRouter>
-    <Routes>
-      <Route
-        element={
-          <AppLayout
-            user={user}
-            onLogout={handleLogout}
-          />
-        }
-      >
+  return (
+    <BrowserRouter>
+      <Routes>
         <Route
-          path="/tickets"
           element={
-            <TicketListPage key="tickets" user={user} />
+            <AppLayout
+              user={user}
+              onLogout={handleLogout}
+            />
           }
-        />
-
-        <Route
-          path="/tickets/:ticketId"
-          element={<TicketDetailsPage user={user} />}
-        />
-
-        {user.role === 'admin' && (
+        >
           <Route
-            path="/manual-review"
+            path="/tickets"
             element={
-              <TicketListPage
-                key="manual-review"
-                user={user}
-                manualReview
-              />
+              <TicketListPage key="tickets" user={user} />
             }
           />
-        )}
 
-        {user.role === 'user' && (
           <Route
-            path="/tickets/new"
-            element={<NewTicketPage />}
+            path="/tickets/:ticketId"
+            element={<TicketDetailsPage user={user} />}
           />
-        )}
 
-        <Route
-          path="*"
-          element={<Navigate to="/tickets" replace />}
-        />
-      </Route>
-    </Routes>
-  </BrowserRouter>
-)
+          {user.role === 'user' && (
+            <Route
+              path="/tickets/new"
+              element={<NewTicketPage />}
+            />
+          )}
+
+          {user.role === 'admin' && (
+            <>
+              <Route
+                path="/manual-review"
+                element={
+                  <TicketListPage
+                    key="manual-review"
+                    user={user}
+                    manualReview
+                  />
+                }
+              />
+
+              <Route
+                path="/admin/users"
+                element={
+                  <AdminUsersPage
+                    user={user}
+                    onProfileChange={(account) => {
+                      setUser((previous) => ({
+                        ...previous,
+                        full_name: account.full_name,
+                      }))
+                    }}
+                  />
+                }
+              />
+            </>
+          )}
+
+          <Route
+            path="*"
+            element={<Navigate to="/tickets" replace />}
+          />
+        </Route>
+      </Routes>
+    </BrowserRouter>
+  )
 }

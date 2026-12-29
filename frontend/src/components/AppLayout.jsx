@@ -33,6 +33,13 @@ export default function AppLayout({ user, onLogout }) {
               Rankinė peržiūra
             </NavLink>
           )}
+
+          {user.role === 'admin' && (
+            <NavLink to="/admin/users">
+              Naudotojai
+            </NavLink>
+          )}
+
         </nav>
       </aside>
 
