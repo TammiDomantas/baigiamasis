@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { apiRequest } from '../api'
+import TicketMessages from '../components/TicketMessages'
+import TicketHistory from '../components/TicketHistory'
+
 
 import {
   statusLabels,
@@ -213,6 +216,12 @@ function TicketDetails({ ticketId, user }) {
           </dl>
         </div>
       )}
+      <TicketMessages
+        ticket={ticket}
+        user={user}
+      />
+
+      <TicketHistory ticketId={ticket.id} />
     </section>
   )
 }

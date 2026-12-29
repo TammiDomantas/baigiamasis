@@ -2,7 +2,6 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import func
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
-
 from auth import hash_password
 from dependencies import get_db, require_admin
 from models import (
@@ -17,7 +16,6 @@ from schemas import (
 
 router = APIRouter()
 
-
 # prepare administrator user response
 def admin_user_response(user: User):
     return {
@@ -30,7 +28,6 @@ def admin_user_response(user: User):
         "created_at": user.created_at
     }
 
-
 # prepare administrator category response
 def admin_category_response(category: Category):
     return {
@@ -42,7 +39,6 @@ def admin_category_response(category: Category):
         "default_group_is_active": category.group.is_active,
         "is_active": category.is_active
     }
-
 
 # retrieve available user roles
 @router.get("/admin/roles", response_model=list[RoleResponse])
@@ -65,7 +61,6 @@ def list_roles(
         for role in roles
     ]
 
-
 # retrieve all user accounts
 @router.get("/admin/users", response_model=list[AdminUserResponse])
 def list_users(
@@ -79,7 +74,6 @@ def list_users(
     )
 
     return [admin_user_response(user) for user in users]
-
 
 # create a new user account
 @router.post(
@@ -452,7 +446,6 @@ def list_group_members(
 
     return members
 
-
 # add specialist to group
 @router.post(
     "/admin/groups/{group_id}/members",
@@ -668,7 +661,7 @@ def update_category(
     # update category description
     if "description" in category_data.model_fields_set:
         category.description = category_data.description
-
+        
     # update responsible specialist group
     category.group = group
 

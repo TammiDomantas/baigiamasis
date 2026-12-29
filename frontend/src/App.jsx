@@ -124,7 +124,6 @@ return (
           element={<TicketDetailsPage user={user} />}
         />
 
-
         {user.role === 'admin' && (
           <Route
             path="/manual-review"

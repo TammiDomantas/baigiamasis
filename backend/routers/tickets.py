@@ -26,7 +26,6 @@ from ticket_service import (
 router = APIRouter()
 logger = logging.getLogger(__name__)
 
-
 @router.post(
     "/tickets",
     response_model=TicketResponse,
