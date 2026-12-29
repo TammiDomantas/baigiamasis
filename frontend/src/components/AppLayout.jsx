@@ -25,9 +25,9 @@ export default function AppLayout({ user, onLogout }) {
 
           {user.role === 'user' && (
             <NavLink to="/tickets/new">
-                Nauja užklausa
+              Nauja užklausa
             </NavLink>
-            )}
+          )}
           {user.role === 'admin' && (
             <NavLink to="/manual-review">
               Rankinė peržiūra
@@ -37,6 +37,12 @@ export default function AppLayout({ user, onLogout }) {
           {user.role === 'admin' && (
             <NavLink to="/admin/users">
               Naudotojai
+            </NavLink>
+          )}
+
+          {user.role === 'admin' && (
+            <NavLink to="/admin/groups">
+              Specialistų grupės
             </NavLink>
           )}
 

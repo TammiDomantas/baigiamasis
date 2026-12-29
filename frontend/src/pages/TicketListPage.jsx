@@ -22,12 +22,12 @@ export default function TicketListPage({
   const title = manualReview
     ? 'Rankinė peržiūra'
     : {
-        user: 'Mano užklausos',
-        specialist: 'Grupių užklausos',
-        admin: 'Visos užklausos',
-      }[user.role]
+      user: 'Mano užklausos',
+      specialist: 'Grupių užklausos',
+      admin: 'Visos užklausos',
+    }[user.role]
 
-useEffect(() => {
+  useEffect(() => {
     const controller = new AbortController()
     const params = new URLSearchParams(filters)
     if (manualReview) {
@@ -116,10 +116,10 @@ useEffect(() => {
                   <td>#{ticket.id}</td>
                   <td>
                     <Link
-                        className="ticket-link"
-                        to={`/tickets/${ticket.id}`}
+                      className="ticket-link"
+                      to={`/tickets/${ticket.id}`}
                     >
-                        {ticket.title}
+                      {ticket.title}
                     </Link>
                   </td>
 
@@ -128,7 +128,7 @@ useEffect(() => {
                   )}
 
                   <td>{ticket.category_name || '—'}</td>
-                  
+
                   {!isEmployee && (
                     <>
                       <td>{ticket.assigned_group_name || '—'}</td>

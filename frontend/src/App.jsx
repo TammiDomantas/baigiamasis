@@ -17,6 +17,8 @@ import TicketListPage from './pages/TicketListPage'
 import NewTicketPage from './pages/NewTicketPage'
 import TicketDetailsPage from './pages/TicketDetailsPage'
 import AdminUsersPage from './pages/AdminUsersPage'
+import AdminGroupsPage from './pages/AdminGroupsPage'
+import AdminGroupsPage from './pages/AdminGroupsPage'
 
 export default function App() {
   const [user, setUser] = useState(null)
@@ -158,6 +160,12 @@ export default function App() {
                   />
                 }
               />
+                <Route
+                  path="/admin/groups"
+                  element={<AdminGroupsPage />}
+                />
+
+
             </>
           )}
 

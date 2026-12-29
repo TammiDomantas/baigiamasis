@@ -5,7 +5,7 @@ export default function LoginPage({ onLogin, notice }) {
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
-  
+
   async function handleSubmit(event) {
     event.preventDefault()
 

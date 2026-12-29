@@ -206,9 +206,9 @@ export default function TicketFilters({ onApply, manualReview }) {
                 specialistsLoading
                   ? []
                   : specialistOptions.data.map((specialist) => ({
-                      id: specialist.user_id,
-                      label: specialist.full_name,
-                    }))
+                    id: specialist.user_id,
+                    label: specialist.full_name,
+                  }))
               }
             />
           </>

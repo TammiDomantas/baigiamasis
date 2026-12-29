@@ -497,3 +497,16 @@ select:focus {
   padding: 7px 12px;
   font-size: 13px;
 }
+.table-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.danger-button {
+  background: #b91c1c;
+}
+
+.danger-button:hover {
+  background: #991b1b;
+}
