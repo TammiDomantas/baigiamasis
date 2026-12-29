@@ -7,6 +7,7 @@ import {
   formatDate,
 } from '../utils/ticketLabels'
 import { Link } from 'react-router-dom'
+import TicketFilters from '../components/TicketFilters'
 
 export default function TicketListPage({
   user,
@@ -15,7 +16,7 @@ export default function TicketListPage({
   const [tickets, setTickets] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
-
+  const [filters, setFilters] = useState({})
   const isEmployee = user.role === 'user'
 
   const title = manualReview
@@ -26,15 +27,22 @@ export default function TicketListPage({
         admin: 'Visos užklausos',
       }[user.role]
 
-  useEffect(() => {
+useEffect(() => {
     const controller = new AbortController()
+    const params = new URLSearchParams(filters)
+    if (manualReview) {
+      params.set('classification_status', 'manual_review')
+    }
 
-    const path = manualReview
-      ? '/tickets?classification_status=manual_review'
-      : '/tickets'
+    const query = params.toString()
+    const path = query ? `/tickets?${query}` : '/tickets'
 
     apiRequest(path, { signal: controller.signal })
-      .then(setTickets)
+      .then((data) => {
+        if (!controller.signal.aborted) {
+          setTickets(data)
+        }
+      })
       .catch((err) => {
         if (!controller.signal.aborted) {
           setError(err.message)
@@ -47,12 +55,23 @@ export default function TicketListPage({
       })
 
     return () => controller.abort()
-  }, [manualReview])
+  }, [manualReview, filters])
 
+  function handleApplyFilters(activeFilters) {
+    setError('')
+    setLoading(true)
+    setFilters(activeFilters)
+  }
   return (
     <section>
       <h1>{title}</h1>
 
+      {!isEmployee && (
+        <TicketFilters
+          manualReview={manualReview}
+          onApply={handleApplyFilters}
+        />
+      )}
       {loading && <p>Kraunamos užklausos...</p>}
 
       {error && (
@@ -76,6 +95,12 @@ export default function TicketListPage({
                 {!isEmployee && <th>Darbuotojas</th>}
 
                 <th>Kategorija</th>
+                {!isEmployee && (
+                  <>
+                    <th>Grupė</th>
+                    <th>Specialistas</th>
+                  </>
+                )}
                 <th>Prioritetas</th>
                 <th>Būsena</th>
 
@@ -103,6 +128,13 @@ export default function TicketListPage({
                   )}
 
                   <td>{ticket.category_name || '—'}</td>
+                  
+                  {!isEmployee && (
+                    <>
+                      <td>{ticket.assigned_group_name || '—'}</td>
+                      <td>{ticket.assigned_specialist_name || '—'}</td>
+                    </>
+                  )}
 
                   <td>
                     <span className={`priority ${ticket.priority || ''}`}>
