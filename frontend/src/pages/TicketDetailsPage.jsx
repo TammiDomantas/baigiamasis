@@ -224,7 +224,7 @@ function TicketDetails({ ticketId, user }) {
       )}
 
       <TicketWorkflow
-        key={historyVersion}
+        key={`workflow-${historyVersion}`}
         ticket={ticket}
         user={user}
         onUpdate={handleTicketUpdate}
@@ -236,7 +236,7 @@ function TicketDetails({ ticketId, user }) {
       />
 
       <TicketHistory
-        key={historyVersion}
+        key={`history-${historyVersion}`}
         ticketId={ticket.id}
       />
     </section>

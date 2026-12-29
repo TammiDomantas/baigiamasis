@@ -1,8 +1,22 @@
 import { useEffect, useState } from 'react'
 import { apiRequest } from '../api'
+import { useNavigate } from 'react-router-dom'
+import TicketProcessing from './TicketProcessing'
+
 
 export default function TicketWorkflow({ ticket, user, onUpdate }) {
   const canManage = ['specialist', 'admin'].includes(user.role)
+  const navigate = useNavigate()
+  const canProcess =
+    canManage &&
+    !['solved', 'closed'].includes(ticket.status) &&
+    (
+        ticket.classification_status === 'completed' ||
+        (
+        user.role === 'admin' &&
+        ticket.classification_status === 'manual_review'
+        )
+    )
 
   const canAssign =
     canManage &&
@@ -101,7 +115,16 @@ export default function TicketWorkflow({ ticket, user, onUpdate }) {
         }
       )
 
-      onUpdate(updatedTicket)
+    // category change can remove specialist access to a ticket
+      if (
+        user.role === 'specialist' &&
+        updatedTicket.assigned_group_id !== ticket.assigned_group_id
+        ) {
+        navigate('/tickets', { replace: true })
+        return
+        }
+        onUpdate(updatedTicket)
+
     } catch (err) {
       setError(err.message)
     } finally {
@@ -132,7 +155,7 @@ export default function TicketWorkflow({ ticket, user, onUpdate }) {
     updateTicket('status', { status })
   }
 
-  if (!canAssign && actions.length === 0) {
+  if (!canAssign && !canProcess && actions.length === 0) {
     return null
   }
 
@@ -140,6 +163,14 @@ export default function TicketWorkflow({ ticket, user, onUpdate }) {
     <div className="detail-card">
       <h2>Užklausos valdymas</h2>
 
+      {canProcess && (
+        <TicketProcessing
+            ticket={ticket}
+            user={user}
+            busy={busy}
+            onUpdateField={updateTicket}
+        />
+        )}
       {canAssign && (
         <form onSubmit={handleAssignment}>
           <div className="form-group">
