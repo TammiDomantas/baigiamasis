@@ -1,0 +1,76 @@
+﻿text,target_category,predicted_category,decision_score
+My laptop freezes whenever I open the spreadsheet.,IT problemos,IT problemos,0.8378744303153451
+The shared network drive is no longer accessible.,IT problemos,IT problemos,0.004067200006848404
+I cannot print from my workstation although the printer is online.,IT problemos,IT problemos,0.7741987076811268
+The browser crashes when I open our internal portal.,IT problemos,IT problemos,0.6891711983394941
+My desktop cannot obtain an IP address.,IT problemos,IT problemos,0.03669367966041376
+The accounting application displays a database connection error.,IT problemos,IT problemos,0.22171807204842026
+The mouse pointer moves but clicks are not registered.,IT problemos,IT problemos,-0.24174295535098
+Our office Wi-Fi disconnects every few minutes.,IT problemos,IT problemos,0.9526037887718128
+The latest software update fails to install.,IT problemos,IT problemos,0.07064532163271053
+My work email client will not synchronize messages.,IT problemos,IT problemos,0.35625057431888485
+The wall socket near reception is loose and warm.,Elektros ir apšvietimo problemos,Pastatų priežiūra ir remontas,0.723550817479547
+Two ceiling lamps in the meeting room have stopped working.,Elektros ir apšvietimo problemos,IT problemos,-0.13429614614699367
+The circuit breaker trips whenever the corridor lights are switched on.,Elektros ir apšvietimo problemos,Elektros ir apšvietimo problemos,1.6510740330471456
+The emergency exit sign is no longer illuminated.,Elektros ir apšvietimo problemos,IT problemos,-0.371520120059194
+There is a buzzing sound from the electrical distribution panel.,Elektros ir apšvietimo problemos,Elektros ir apšvietimo problemos,2.0852561075602374
+The light switch in the stairwell does nothing.,Elektros ir apšvietimo problemos,Elektros ir apšvietimo problemos,1.4806936062524245
+Several outlets in the laboratory have no power.,Elektros ir apšvietimo problemos,Elektros ir apšvietimo problemos,1.0332633359484464
+The outdoor security light stays on during daylight.,Elektros ir apšvietimo problemos,Elektros ir apšvietimo problemos,0.8758099832443678
+A damaged electrical cable is visible beside the wall.,Elektros ir apšvietimo problemos,Pastatų priežiūra ir remontas,0.18566577687314023
+The lights dim whenever the neighboring room uses its sockets.,Elektros ir apšvietimo problemos,Elektros ir apšvietimo problemos,0.9229189889182343
+The refrigerator in the staff kitchen is not keeping food cold.,Įranga ir prietaisai,Įranga ir prietaisai,1.2539560545256574
+The elevator doors repeatedly reopen without closing.,Įranga ir prietaisai,Įranga ir prietaisai,2.039494826129262
+The dishwasher leaves water at the bottom after a cycle.,Įranga ir prietaisai,Įranga ir prietaisai,0.5709787962768847
+The photocopier has a broken paper feed mechanism.,Įranga ir prietaisai,IT problemos,-0.1882941685808214
+The washing machine drum does not rotate.,Įranga ir prietaisai,Įranga ir prietaisai,1.8729796695314498
+The automatic coffee machine leaks from its reservoir.,Įranga ir prietaisai,Įranga ir prietaisai,0.11887593564463295
+The microwave turntable has stopped spinning.,Įranga ir prietaisai,Įranga ir prietaisai,2.2087607348007694
+The water dispenser no longer dispenses cold water.,Įranga ir prietaisai,Pastatų priežiūra ir remontas,0.8364163439967481
+The vacuum cleaner loses suction despite an empty bag.,Įranga ir prietaisai,Įranga ir prietaisai,0.6110521756900341
+The electric kettle shuts off before the water boils.,Įranga ir prietaisai,Pastatų priežiūra ir remontas,0.37807489526210325
+Water is dripping through the ceiling after rainfall.,Pastatų priežiūra ir remontas,Pastatų priežiūra ir remontas,1.0015515742994792
+The toilet in the ground floor restroom will not flush.,Pastatų priežiūra ir remontas,Pastatų priežiūra ir remontas,0.797022825112614
+A floor tile near the entrance has come loose.,Pastatų priežiūra ir remontas,Pastatų priežiūra ir remontas,0.5058427177325632
+The window frame lets rainwater into the office.,Pastatų priežiūra ir remontas,Pastatų priežiūra ir remontas,1.044476003837561
+The door handle has detached from the meeting room door.,Pastatų priežiūra ir remontas,Pastatų priežiūra ir remontas,1.006846426237356
+The sink drain is blocked and water backs up.,Pastatų priežiūra ir remontas,Pastatų priežiūra ir remontas,1.5583706286008931
+A crack has appeared in the plaster beside the stairs.,Pastatų priežiūra ir remontas,Pastatų priežiūra ir remontas,0.14233769046374212
+The handrail on the ramp is unstable.,Pastatų priežiūra ir remontas,Pastatų priežiūra ir remontas,0.21892248778052037
+The roof gutter is overflowing onto the walkway.,Pastatų priežiūra ir remontas,Pastatų priežiūra ir remontas,0.24814394004365115
+The restroom tap cannot be turned off completely.,Pastatų priežiūra ir remontas,IT problemos,-0.23284307180063446
+The radiator in our office remains cold all morning.,Šildymas ir vėdinimas,IT problemos,-0.1979386342803594
+The air conditioning unit blows warm air despite its cooling setting.,Šildymas ir vėdinimas,Šildymas ir vėdinimas,2.5374134473610965
+The ventilation grille in the conference room has no airflow.,Šildymas ir vėdinimas,IT problemos,-0.027816157098171868
+The thermostat does not respond when the temperature is adjusted.,Šildymas ir vėdinimas,Šildymas ir vėdinimas,0.7646305755813518
+The heating pipes make a loud knocking sound.,Šildymas ir vėdinimas,Šildymas ir vėdinimas,1.1394657209052845
+The extraction fan in the restroom has stopped running.,Šildymas ir vėdinimas,IT problemos,-0.32014909884881504
+The office becomes unbearably hot when the HVAC system starts.,Šildymas ir vėdinimas,Šildymas ir vėdinimas,1.8989184212827517
+The boiler displays a heating fault warning.,Šildymas ir vėdinimas,Šildymas ir vėdinimas,0.019165208740862694
+Cold air comes from the supply vent during winter.,Šildymas ir vėdinimas,Šildymas ir vėdinimas,0.48078742507761785
+The air conditioning system produces a persistent rattling noise.,Šildymas ir vėdinimas,Šildymas ir vėdinimas,2.5464714860979782
+I lost my employee access card.,unknown,IT problemos,-0.1654585969931867
+Please update my home address in the personnel records.,unknown,IT problemos,-0.09853296766343375
+How many annual leave days do I have left?,unknown,IT problemos,-0.33205932453079734
+My salary payment appears to be incorrect.,unknown,IT problemos,-0.49883611004892403
+I need a copy of my employment contract.,unknown,Pastatų priežiūra ir remontas,0.010423383125807262
+Can I reserve a meeting room for Friday?,unknown,IT problemos,0.02766454662081258
+Please order more notebooks for our team.,unknown,Pastatų priežiūra ir remontas,-0.27762494475011296
+I would like to change my working hours.,unknown,Įranga ir prietaisai,-0.36472152821378456
+Where can I find the travel reimbursement form?,unknown,IT problemos,-0.17605023536156794
+A colleague left a jacket in the cafeteria.,unknown,Pastatų priežiūra ir remontas,-0.2433907264285599
+Please register me for the first aid course.,unknown,Įranga ir prietaisai,-0.2236380197114869
+I need permission to attend a conference.,unknown,IT problemos,-0.26792511540417846
+Who approves overtime requests?,unknown,IT problemos,-0.2673973477863798
+The lunch menu does not include vegetarian options.,unknown,Įranga ir prietaisai,-0.3515789432246411
+Please arrange a taxi for our visitor.,unknown,Pastatų priežiūra ir remontas,-0.4482334296240948
+I want to report a disagreement with my supervisor.,unknown,Pastatų priežiūra ir remontas,-0.4944787626037118
+Can I borrow a company vehicle tomorrow?,unknown,IT problemos,0.00031683817720878915
+Please add my name to the staff mailing list.,unknown,IT problemos,-0.19857562935355222
+I need a new uniform in a larger size.,unknown,IT problemos,-0.10511648053159853
+Where should I submit my medical certificate?,unknown,IT problemos,-0.22548723868260845
+Please book a hotel for my business trip.,unknown,Pastatų priežiūra ir remontas,-0.4123557519748998
+The cleaning schedule is inconvenient for our team.,unknown,IT problemos,-0.23549183839104196
+I would like to cancel my parking permit.,unknown,IT problemos,-0.3290204198251784
+Can someone translate this customer letter?,unknown,IT problemos,-0.4204792182625521
+Please approve the purchase of office chairs.,unknown,IT problemos,-0.3365602695322081

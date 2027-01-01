@@ -1,0 +1,6 @@
+﻿category,support,raw_correct,precision,recall,f1,correct_accepted,incorrect_accepted,rejected
+Elektros ir apšvietimo problemos,25,24,1.0,0.96,0.9795918367346939,9,0,16
+IT problemos,25,25,1.0,1.0,1.0,7,0,18
+Pastatų priežiūra ir remontas,25,23,0.92,0.92,0.92,12,0,13
+Įranga ir prietaisai,25,22,0.9565217391304348,0.88,0.9166666666666666,14,0,11
+Šildymas ir vėdinimas,25,25,0.9615384615384616,1.0,0.9803921568627451,25,0,0

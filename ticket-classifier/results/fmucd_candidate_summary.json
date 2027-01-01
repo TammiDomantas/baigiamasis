@@ -1,0 +1,172 @@
+{
+  "source": "FMUCD v1, DOI 10.17632/cb8d2nsjss.1",
+  "source_file": "fmucd.zip",
+  "seed": 42,
+  "scan_rows": 3731442,
+  "unplanned_nonempty_rows": 1468824,
+  "unique_normalized_upm_descriptions": 1048188,
+  "cross_system_conflicting_descriptions": 4031,
+  "filter_rejection_events": {
+    "no_fault_cue": 401480,
+    "workflow_or_preventive_text": 10353,
+    "length": 65005,
+    "duplicate_candidate": 2322,
+    "obvious_possible_identifier": 14697,
+    "spreadsheet_formula_like": 54,
+    "multiple_source_systems_in_retained_pool": 60
+  },
+  "target_counts": {
+    "Įranga ir prietaisai": 200,
+    "Elektros ir apšvietimo problemos": 100,
+    "Pastatų priežiūra ir remontas": 100,
+    "Šildymas ir vėdinimas": 100
+  },
+  "candidate_counts": {
+    "Įranga ir prietaisai": 200,
+    "Šildymas ir vėdinimas": 100,
+    "Elektros ir apšvietimo problemos": 100,
+    "Pastatų priežiūra ir remontas": 100
+  },
+  "candidate_subsystem_counts": [
+    {
+      "system": "Electrical",
+      "subsystem": "Electrical Service & Distribution",
+      "count": 50
+    },
+    {
+      "system": "Electrical",
+      "subsystem": "Lighting and Branch Wiring",
+      "count": 50
+    },
+    {
+      "system": "Equipment",
+      "subsystem": "Commercial Equipment",
+      "count": 143
+    },
+    {
+      "system": "Equipment",
+      "subsystem": "Equipment",
+      "count": 10
+    },
+    {
+      "system": "Equipment",
+      "subsystem": "Institutional Equipment",
+      "count": 47
+    },
+    {
+      "system": "Exterior Enclosure",
+      "subsystem": "Exterior Doors",
+      "count": 8
+    },
+    {
+      "system": "Exterior Enclosure",
+      "subsystem": "Exterior Walls",
+      "count": 8
+    },
+    {
+      "system": "Exterior Enclosure",
+      "subsystem": "Exterior Windows",
+      "count": 9
+    },
+    {
+      "system": "HVAC",
+      "subsystem": "Controls and Instrumentation",
+      "count": 20
+    },
+    {
+      "system": "HVAC",
+      "subsystem": "Cooling Generation Systems",
+      "count": 19
+    },
+    {
+      "system": "HVAC",
+      "subsystem": "Distribution Systems",
+      "count": 21
+    },
+    {
+      "system": "HVAC",
+      "subsystem": "Heat Generation Systems",
+      "count": 20
+    },
+    {
+      "system": "HVAC",
+      "subsystem": "Terminal & Package Units",
+      "count": 20
+    },
+    {
+      "system": "Interior Construction",
+      "subsystem": "Interior Doors",
+      "count": 9
+    },
+    {
+      "system": "Interior Construction",
+      "subsystem": "Interior Windows",
+      "count": 8
+    },
+    {
+      "system": "Interior Construction",
+      "subsystem": "Patritions",
+      "count": 7
+    },
+    {
+      "system": "Interior Finishes",
+      "subsystem": "Ceiling Finishes",
+      "count": 8
+    },
+    {
+      "system": "Interior Finishes",
+      "subsystem": "Floor Finishes",
+      "count": 8
+    },
+    {
+      "system": "Interior Finishes",
+      "subsystem": "Wall Finishes",
+      "count": 9
+    },
+    {
+      "system": "Plumbing",
+      "subsystem": "Domestic Water Distribution",
+      "count": 9
+    },
+    {
+      "system": "Plumbing",
+      "subsystem": "Plumbing Fixtures",
+      "count": 9
+    },
+    {
+      "system": "Plumbing",
+      "subsystem": "Sanitary Waste",
+      "count": 8
+    }
+  ],
+  "equipment_component_counts": {
+    "Disposal, Garbage, Electric": 15,
+    "Vacuum Pump": 15,
+    "Coffee Brewer": 15,
+    "Freezer/Cooler, Commercial/Reach-In": 15,
+    "Icemaker": 15,
+    "Dishwasher": 14,
+    "Microwave Oven": 14,
+    "Cooking Range": 14,
+    "Walk-In Freezer/Cooler": 14,
+    "Autoclave, Top Loading Vertical": 13,
+    "Appliances": 13,
+    "Trash Compactor": 11,
+    "Fryer": 11,
+    "Steam Generator, Autoclave": 8,
+    "Automatic Cart Washer": 6,
+    "Nourishment Station": 4,
+    "Dental Vacuum Pump": 2,
+    "Anesthesia Vacuum Pump": 1
+  },
+  "existing_datasets_checked": [
+    "datasets\\combined_dataset\\five_category_train.csv",
+    "datasets\\combined_dataset\\five_category_validation.csv",
+    "datasets\\combined_dataset\\five_category_test.csv",
+    "datasets\\manual_validation.csv",
+    "datasets\\manual_test.csv",
+    "datasets\\diagnostic_v1.csv"
+  ],
+  "human_review_required": true,
+  "notes": "Counts are candidate proposals, not approved training records. PII and category ambiguity require manual review; filters do not guarantee anonymization."
+}

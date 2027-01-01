@@ -1,0 +1,13 @@
+{
+    "training_records": 6665,
+    "training_dataset_sha256": "ce99c33b6705322d854f691593b95b174bf7ebcbce8843427a40994d9e91888a",
+    "validation_dataset_sha256": "4f234085d303014d3891c48c5c038e43dc1361be54e61cd6715f841a0795936d",
+    "manual_validation_dataset_sha256": "e77f7f963e0ba4a454c776967267674bd1c2adf2300f8bb2a7a1ede2ea6b7380",
+    "baseline_model_sha256": "f1441c7e6affa560e36095fdb54c59ef615390914425760e8b22af82abd76042",
+    "model_sha256": "5fa96c4a9e32733841490805607fdd4e19b381c94f87d72bfd8d488f94f9780b",
+    "scikit_learn_version": "1.9.1",
+    "training_seconds": 3.2273863998707384,
+    "original_validation_accuracy": 0.970781592403214,
+    "original_validation_macro_f1": 0.9705109314972468,
+    "threshold": 0.2
+}

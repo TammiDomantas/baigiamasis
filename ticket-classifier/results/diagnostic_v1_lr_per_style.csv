@@ -1,0 +1,6 @@
+﻿writing_style,supported,raw_correct,raw_accuracy,correct_accepted,incorrect_accepted,unknown_accepted,manual_review
+brief,25,21,0.84,15,0,0,15
+detailed,25,21,0.84,12,0,0,18
+formal,25,19,0.76,9,0,0,21
+informal,25,20,0.8,11,1,0,18
+symptom,25,17,0.68,6,0,0,24

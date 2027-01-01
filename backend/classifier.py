@@ -6,7 +6,7 @@ import numpy as np
 
 # file paths
 BASE_DIR = Path(__file__).resolve().parent
-MODEL_DIR = BASE_DIR.parent / "ticket-classifier" / "models"
+MODEL_DIR = BASE_DIR.parent / "ticket-classifier" / "models" / "expanded_svm"
 CONFIG_PATH = MODEL_DIR / "classifier_config.json"
 
 # load and cache classification model

@@ -1,0 +1,26 @@
+{
+  "input_file": "fmucd.zip",
+  "source": "FMUCD, version 1 (doi:10.17632/cb8d2nsjss.1)",
+  "columns": {
+    "text": "WODescription",
+    "system": "SystemDescription",
+    "subsystem": "SubsystemDescription",
+    "component": "ComponentDescription",
+    "maintenance_type": "PPM/UPM"
+  },
+  "total_rows": 3731442,
+  "maintenance_type_counts": {
+    "UPM": 1469204,
+    "PPM": 2224663,
+    "": 37575
+  },
+  "unplanned_maintenance_rows": 1469204,
+  "unplanned_blank_descriptions": 380,
+  "unplanned_nonempty_rows": 1468824,
+  "unique_normalized_unplanned_descriptions": 1048188,
+  "descriptions_appearing_in_multiple_source_systems": 4031,
+  "unique_systems": 23,
+  "unique_system_subsystem_pairs": 100,
+  "sample_rows": 568,
+  "sample_seed": 42
+}

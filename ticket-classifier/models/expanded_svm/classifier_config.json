@@ -1,0 +1,5 @@
+{
+    "model": "ticket_classifier_svm_expanded.joblib",
+    "score_method": "max_decision_function",
+    "threshold": 0.2
+}
