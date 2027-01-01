@@ -5,7 +5,7 @@ from datetime import datetime
 class TicketCreate(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True)
     title: str = Field(min_length=3, max_length=255)
-    description: str = Field(min_length=10)
+    description: str = Field(min_length=10, max_lenght=5000)
     location: str = Field(min_length=1, max_length=255)
 
     affected_scope: Literal[
@@ -118,7 +118,7 @@ class TicketHistoryResponse(BaseModel):
 
 class MessageCreate(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True)
-    message_text: str = Field(min_length=1)
+    message_text: str = Field(min_length=1, max_length=5000)
 
 class MessageResponse(BaseModel):
     message_id: int
