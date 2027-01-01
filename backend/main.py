@@ -2,7 +2,25 @@ from pathlib import Path
 from fastapi import FastAPI
 from fastapi.responses import FileResponse
 from routers import authentication, tickets, admin, lookups
-app = FastAPI(title="Helpdesk API")
+from contextlib import asynccontextmanager
+import logging
+from classifier import classify_ticket
+logger = logging.getLogger(__name__)
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    try:
+        classify_ticket(
+            "Startup check",
+            "Classifier warm-up request."
+        )
+        logger.info("Classification model loaded successfully")
+    except Exception:
+        logger.exception("Classification model warm-up failed")
+
+    yield
+
+app = FastAPI(title="Helpdesk API", lifespan=lifespan)
 
 
 @app.get("/app")
