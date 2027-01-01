@@ -46,6 +46,12 @@ export default function AppLayout({ user, onLogout }) {
             </NavLink>
           )}
 
+          {user.role === 'admin' && (
+            <NavLink to="/admin/categories">
+              Kategorijos
+            </NavLink>
+          )}
+
         </nav>
       </aside>
 

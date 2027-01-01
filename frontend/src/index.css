@@ -66,13 +66,15 @@ button {
   color: white;
   border: none;
   border-radius: 6px;
-  padding: 12px 20px;
+  padding: 8px 14px;
   font: inherit;
+  font-size: 14px;
   cursor: pointer;
 }
 
 .login-card button {
   width: 100%;
+  padding: 12px;
 }
 
 button:hover {
@@ -85,11 +87,16 @@ button:disabled {
 }
 
 .error-message {
-  color: #b91c1c;
+  color: #991b1b;
   background: #fef2f2;
-  padding: 12px;
+  border: 1px solid #fecaca;
+  border-left: 3px solid #dc2626;
   border-radius: 6px;
-  font-size: 14px;
+  padding: 10px 12px;
+  margin: 12px 0;
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
 }
 
 .dashboard {
@@ -296,7 +303,8 @@ select:focus {
 }
 
 .secondary-button {
-  padding: 12px 20px;
+  padding: 8px 14px;
+  font-size: 14px;
   text-decoration: none;
   color: #475569;
   background: #e2e8f0;
@@ -494,9 +502,10 @@ select:focus {
 }
 
 .small-button {
-  padding: 7px 12px;
+  padding: 6px 10px;
   font-size: 13px;
 }
+
 .table-actions {
   display: flex;
   flex-wrap: wrap;
@@ -509,4 +518,9 @@ select:focus {
 
 .danger-button:hover {
   background: #991b1b;
+}
+
+input:read-only {
+  background: #f1f5f9;
+  color: #64748b;
 }
